@@ -1,13 +1,20 @@
 name: Modern Web Guidance review
 
 # Weekly: snapshot every Modern Web Guidance guide and run its legacy-pattern scan. When a guide
-# was added, changed or removed, or the scan finds something, Claude reviews Groundwork against
-# it and the workflow opens a pull request with any fixes, the new snapshot and a report.
-# Run it by hand from the Actions tab, optionally as a full review of everything.
+# was added, changed or removed, or the scan has a new finding, Claude reviews Groundwork against
+# it and a pull request is opened with any fixes, the new snapshot and a report.
+# Run it by hand from the Actions tab (on main), optionally as a full review of everything.
+#
+# Three jobs, so the agent never holds write access:
+#   check    snapshots the guidance and decides whether to review (read-only)
+#   review   Claude edits a clean checkout with a read-only token and no stored git credentials;
+#            the result leaves the job only as a patch
+#   publish  a fresh checkout of main applies the patch, rejects changes outside the allowed
+#            paths before running anything, runs the checks, and opens the pull request
 #
 # Authenticates to the Claude API with workload identity federation (GitHub OIDC), so no API key
 # is stored. Needs repository variables ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_FEDERATION_RULE_ID and
-# ANTHROPIC_SERVICE_ACCOUNT_ID (ANTHROPIC_WORKSPACE_ID too if the rule targets several workspaces),
+# ANTHROPIC_SERVICE_ACCOUNT_ID (ANTHROPIC_WORKSPACE_ID too if the rule covers several workspaces),
 # and "Allow GitHub Actions to create and approve pull requests" in Settings → Actions → General.
 # See CONTRIBUTING.md for the Console setup.
 on:
@@ -25,8 +32,7 @@ on:
         options: [claude-sonnet-5-5, claude-opus-5-5]
         default: claude-sonnet-5-5
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: mwg-review
@@ -35,12 +41,19 @@ concurrency:
 jobs:
   check:
     name: Check for changes
+    # Only main: a run from another branch would review, and open a pull request from, that branch.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       review: ${{ steps.decide.outputs.review }}
       summary: ${{ steps.snapshot.outputs.summary }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -54,7 +67,8 @@ jobs:
           CHANGED: ${{ steps.snapshot.outputs.changed }}
           FULL: ${{ inputs.full || false }}
         run: |
-          open=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("mwg-review/"))] | length')
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.ref | startswith("mwg-review/")) | .number' | wc -l)
           if [ "$open" != "0" ]; then
             echo "review=false" >> "$GITHUB_OUTPUT"
             echo "A Modern Web Guidance review pull request is still open. Merge or close it first; the next run will include anything new." >> "$GITHUB_STEP_SUMMARY"
@@ -62,11 +76,11 @@ jobs:
             echo "review=true" >> "$GITHUB_OUTPUT"
           else
             echo "review=false" >> "$GITHUB_OUTPUT"
-            echo "Nothing changed in Modern Web Guidance; no review needed." >> "$GITHUB_STEP_SUMMARY"
+            echo "Nothing new in Modern Web Guidance or the scan; no review needed." >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v5
         with:
-          name: mwg-review
+          name: mwg-snapshot
           path: .mwg-review/
           include-hidden-files: true
 
@@ -77,9 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: write
-      pull-requests: write
-      actions: write # to start the Test workflow on the review branch
+      contents: read
       id-token: write # the GitHub OIDC token exchanged for a short-lived Claude API token
     steps:
       - name: Check the Claude API federation settings
@@ -93,13 +105,18 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - uses: actions/download-artifact@v5
         with:
-          name: mwg-review
+          name: mwg-snapshot
           path: .mwg-review/
+      - name: Clear the previous report
+        # So publishing fails if this run writes none, instead of reusing the last one.
+        run: rm -f .github/mwg/last-review.md
 
       - name: Review with Claude
         uses: anthropics/claude-code-action@v1
@@ -108,37 +125,82 @@ jobs:
           anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
           anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
-          github_token: ${{ github.token }}
+          github_token: ${{ github.token }} # read-only in this job
           prompt: |
             Follow the instructions in .github/mwg/review-prompt.md.
             Full review: ${{ inputs.full || false }}.
             Today: ${{ needs.check.outputs.summary }}
+          # "default" denies anything the allow list doesn't cover (the action's default, auto
+          # mode, lets a safety review approve other calls). Edits are limited to the paths a
+          # review may change; publish enforces the same list.
           claude_args: >-
             --model ${{ inputs.model || 'claude-sonnet-5-5' }}
             --max-turns 120
-            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx -y modern-web-guidance@latest search:*),Bash(npx -y modern-web-guidance@latest retrieve:*),Bash(npx -y modern-web-guidance@latest list:*),Bash(node scripts/sync-design-system.mjs:*),Bash(node scripts/check.mjs:*),Bash(node scripts/contrast.mjs:*),Bash(git diff:*),Bash(git status:*)"
+            --permission-mode default
+            --allowedTools "Read,Glob,Grep,Edit(dist/**),Edit(design-system/**),Edit(skills/**),Edit(examples/**),Edit(README.md),Edit(CHANGELOG.md),Edit(.github/mwg/last-review.md),Write(dist/**),Write(design-system/**),Write(skills/**),Write(examples/**),Write(README.md),Write(CHANGELOG.md),Write(.github/mwg/last-review.md),Bash(npx -y modern-web-guidance@latest search:*),Bash(npx -y modern-web-guidance@latest retrieve:*),Bash(npx -y modern-web-guidance@latest list:*),Bash(node scripts/sync-design-system.mjs:*),Bash(node scripts/check.mjs:*),Bash(node scripts/contrast.mjs:*),Bash(git diff:*),Bash(git status:*)"
 
+      - name: Save the result as a patch
+        run: |
+          git add -A -- . ':!.mwg-review'
+          git diff --cached --binary --no-renames > "$RUNNER_TEMP/review.patch"
+          git diff --cached --stat --no-renames
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mwg-patch
+          path: ${{ runner.temp }}/review.patch
+
+  publish:
+    name: Open the pull request
+    needs: [check, review]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # to start the Test workflow on the review branch
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v5
+        with:
+          name: mwg-patch
+          path: ${{ runner.temp }}/patch
+      - uses: actions/download-artifact@v5
+        with:
+          name: mwg-snapshot
+          path: ${{ runner.temp }}/snapshot
+      - name: Apply and validate the review
+        env:
+          PATCH: ${{ runner.temp }}/patch/review.patch
+        run: |
+          set -euo pipefail
+          # Check every path before applying or running anything. The patch was made with
+          # --no-renames, so a move lists both its source and destination.
+          touched=$(git apply --numstat "$PATCH" | cut -f3-)
+          outside=$(printf '%s\n' "$touched" | grep -v '^$' | grep -Ev '^(dist/|design-system/|skills/|examples/|README\.md$|CHANGELOG\.md$|\.github/mwg/last-review\.md$)' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::The review changed files it may not change:"; echo "$outside"
+            exit 1
+          fi
+          git apply --index "$PATCH"
+          git diff --cached --name-only --no-renames
+          if [ ! -s .github/mwg/last-review.md ]; then
+            echo "::error::The review wrote no report (.github/mwg/last-review.md)."
+            exit 1
+          fi
+          cp "$RUNNER_TEMP/snapshot/snapshot.json" .github/mwg/snapshot.json
+          git add .github/mwg/snapshot.json
+          # These scripts come from main: the path check above means the patch can't have changed them.
+          node scripts/sync-design-system.mjs --check
+          node scripts/check.mjs examples design-system/components
+          node scripts/contrast.mjs
       - name: Open the pull request
         env:
           GH_TOKEN: ${{ github.token }}
           SUMMARY: ${{ needs.check.outputs.summary }}
         run: |
           set -euo pipefail
-          if [ ! -s .github/mwg/last-review.md ]; then
-            echo "::error::The review wrote no report (.github/mwg/last-review.md)."
-            exit 1
-          fi
-          cp .mwg-review/snapshot.json .github/mwg/snapshot.json
-          git add -A -- . ':!.mwg-review'
-          # The review may only change the design system and its docs.
-          outside=$(git diff --cached --name-only | grep -Ev '^(dist/|design-system/|skills/|examples/|README\.md$|CHANGELOG\.md$|\.github/mwg/(last-review\.md|snapshot\.json)$)' || true)
-          if [ -n "$outside" ]; then
-            echo "::error::The review changed files it may not change:"; echo "$outside"
-            exit 1
-          fi
-          node scripts/sync-design-system.mjs --check
-          node scripts/check.mjs examples design-system/components
-          node scripts/contrast.mjs
           branch="mwg-review/$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

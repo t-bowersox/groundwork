@@ -7,8 +7,9 @@ request before it reaches `main`.
 ## What changed
 
 `.mwg-review/changes.json` lists the Modern Web Guidance (MWG) guides that were **added**,
-**changed** or **removed** since the last review. `.mwg-review/scan.json` holds the findings of
-MWG's `legacy-scan` for this repository. The workflow also tells you whether this is a **full**
+**changed** or **removed** since the last review. Its **newFindings** are `legacy-scan` findings
+that weren't there at the last review. `.mwg-review/scan.json` lists every current finding,
+including older ones the last review already explained. The workflow also tells you whether this is a **full**
 review. In a full review, check every component and rule against the guides that bear on it, not
 only the changed ones.
 
@@ -50,8 +51,9 @@ For each added or changed guide:
      Describe it in the report so the owner can decide.
 3. For removed guides, check that nothing in the repository still cites them.
 
-Also go through every finding in `scan.json`. Fix the real ones, and explain in the report why the
-others are false positives.
+Also go through every finding in **newFindings**. Fix the real ones, and explain in the report why
+the others are false positives. Some will be in files you may not change, such as `tests/` or
+`scripts/`. Describe those instead of fixing them.
 
 ## Rules for any change
 
@@ -95,7 +97,7 @@ this review. Use this shape:
 | `<id>` | yes/no | Follows / Gap (fixed) / Gap (proposed) / Conflict / Revisit / n/a | <one line> |
 
 ### Legacy scan
-<Each finding and what was done, or "No findings.">
+<Each new finding and what was done, or "No new findings.">
 ```
 
 Keep it short and specific. List not-relevant guides in the table with "n/a" and no notes.

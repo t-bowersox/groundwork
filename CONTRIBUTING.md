@@ -37,8 +37,8 @@ CI runs the same checks on every push.
 ## Modern Web Guidance reviews
 
 The **Modern Web Guidance review** workflow runs every Monday:
-1. `scripts/mwg-snapshot.mjs` records a hash of every guide and compares it with `.github/mwg/snapshot.json`. It also runs MWG's `legacy-scan`.
-2. If a guide was added, changed or removed, or the scan finds something, Claude reviews Groundwork against it, following `.github/mwg/review-prompt.md`.
+1. `scripts/mwg-snapshot.mjs` records a hash of every guide and compares it with `.github/mwg/snapshot.json`. It also runs MWG's `legacy-scan`, over `dist/` too, and fingerprints each finding.
+2. If a guide was added, changed or removed, or the scan has a finding that isn't in the snapshot, Claude reviews Groundwork against it, following `.github/mwg/review-prompt.md`. A finding that a merged review has already dealt with doesn't trigger another review.
 3. The workflow opens a `mwg-review/…` pull request. It holds any fixes, the new snapshot and a report (`.github/mwg/last-review.md`) that sorts each guide into *follows*, *gap*, *conflict* or *revisit*. The report lists what's for you to decide. Fixes are noted in the changelog under `## Unreleased`.
 
 Most weeks nothing changes and the workflow stops after the snapshot, at no cost.
@@ -51,7 +51,15 @@ Most weeks nothing changes and the workflow stops after the snapshot, at no cost
   5. Turn on *Allow GitHub Actions to create and approve pull requests* in Settings → Actions → General.
 - **One review at a time.** While a review pull request is open, later runs skip the review. When you merge or close it, the next run picks up everything since the last merged snapshot. Closing without merging means those changes are reviewed again next time.
 - **Full review.** From the Actions tab, run the workflow with *full* checked to review all of Groundwork, not just what changed. Use it after a big change here, or occasionally to catch drift. You can also pick the model; Sonnet is the default and costs less.
-- **Limits.** Claude can only read and edit files, run the MWG CLI and run the static checks. It can't push, and the workflow rejects changes outside the design system, its docs and the report. The pull request's CI runs the browser tests. Treat the review like any contributor's: it can misjudge a trade-off.
+- **Limits.** The review job has a read-only GitHub token and no stored git credentials. Claude runs in `default` permission mode, so anything outside its allow list is denied rather than judged. It can only:
+  - read files
+  - edit the design system, its docs and the report
+  - run the MWG CLI and the static checks
+
+  Its work leaves the job as a patch. A separate job applies the patch to a fresh checkout of `main`, rejects it before running anything if it touches other paths (moves included), and only then runs the checks and opens the pull request. The pull request's CI runs the browser tests.
+
+  Treat the review like any contributor's: it can misjudge a trade-off.
+- **Only on `main`.** The workflow runs only on `main`, and the federation rule only issues Claude API tokens there.
 
 ## Licence
 
