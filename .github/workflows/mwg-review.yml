@@ -147,7 +147,7 @@ jobs:
           redact() {
             sed -E -e 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' \
                    -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
-                   -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' | head -c 2000
+                   -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' | { head -c 2000; cat > /dev/null; }
           }
 
           fresh_token || { echo "::error::Could not get a GitHub OIDC token."; exit 1; }
@@ -309,7 +309,9 @@ jobs:
               -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
               -e 's/(gh[opsur]_|github_pat_)[A-Za-z0-9_]+/[redacted]/g' \
               -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' \
-            | head -c 4000
+            | { head -c 4000; cat > /dev/null; } # drain the rest: an early close would SIGPIPE the writer under pipefail
+          # The cap can cut a line short; the resume marker only works at the start of a line.
+          echo
           echo "::$stop::"
           if [ "$status" != "0" ] || [ "$(jq -r 'if .is_error == false then "ok" else "failed" end' "$RUNNER_TEMP/claude-result.json" 2>/dev/null || echo failed)" != "ok" ]; then
             echo "::error::The Claude review did not complete."
