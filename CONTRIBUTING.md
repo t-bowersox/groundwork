@@ -29,7 +29,7 @@ CI runs the same checks on every push.
 3. **Browsers.** `python tests/run.py` passes in all three engines. Build the device-check page (`node scripts/build-device-check.mjs`) and open `tests/output/device-check.html` on a real iPhone and in desktop Safari.
 4. **Changelog.** Add a `## <version>` section to `CHANGELOG.md`; list breaking changes under **Breaking** with what projects must change.
 5. **Version.** `node scripts/release.mjs <version>` sets the version in `plugin.json`, `dist/index.js`, the docs and the example, and regenerates the previews. Use a major version for anything under **Breaking**.
-6. **Tag.** Commit, then `claude plugin tag --push` (creates `groundwork--v<version>`; it checks `plugin.json` and the marketplace agree). Or `git tag groundwork--v<version> && git push --tags`.
+6. **Tag.** Commit, then `claude plugin tag --push` (creates `groundwork--v<version>`; it checks `plugin.json` and the marketplace agree). Or `git tag groundwork--v<version> && git push --tags`. When the tag's checks pass, CI creates the GitHub release, titled "Groundwork <version>", with the matching `CHANGELOG.md` section as its notes. You can also publish the release yourself on GitHub with that tag; CI then runs the checks and leaves your release as it is.
 7. **Design system page.** Re-sync the published design system page from this repository.
 
 ## Licence
