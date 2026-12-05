@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The plugin icon's three tiles without the dot grid, which blurs at 16px. Colours are the
+       canvas, accent, ink and accent-subtle tokens, swapped for their dark values on dark systems.
+       favicon-32.png and apple-touch-icon.png are rendered from this file by scripts/render-site-icons.py. -->
+  <style>
+    .canvas { fill: #f6f5f2; }
+    .accent { fill: #2c5d8f; }
+    .ink    { fill: #1d2126; }
+    .tint   { fill: #e4ecf5; }
+    @media (prefers-color-scheme: dark) {
+      .canvas { fill: #141619; }
+      .accent { fill: #8db6e3; }
+      .ink    { fill: #e7e9ec; }
+      .tint   { fill: #1d2a38; }
+    }
+  </style>
+  <rect class="canvas" width="32" height="32" rx="6"/>
+  <rect class="accent" x="4" y="4" width="13" height="24" rx="2"/>
+  <rect class="ink" x="19" y="4" width="9" height="9" rx="2"/>
+  <rect class="tint" x="19" y="15" width="9" height="13" rx="2"/>
+</svg>

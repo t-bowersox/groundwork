@@ -3,6 +3,7 @@
  * Builds the public site (GitHub Pages) into a folder:
  *
  *   index.html                    home page, built with the latest release
+ *   favicon.svg, *.png            the site's icons, copied from site/
  *   v/<version>/index.html        what that release contains
  *   v/<version>/vendor/           that release's dist/
  *   v/<version>/components/*.html each component's live preview
@@ -64,6 +65,9 @@ const page = ({ title, vendor, home, body, description = '' }) => `<!doctype htm
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>${escape(title)}</title>${description ? `\n  <meta name="description" content="${escape(description)}">` : ''}
+  <link rel="icon" href="${home}favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="${home}favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="${home}apple-touch-icon.png">
   <script src="${vendor}color-scheme-init.js"></script>
   <link rel="stylesheet" href="${vendor}groundwork.css">
   <script type="module" src="${vendor}index.js"></script>
@@ -129,6 +133,7 @@ const demoteHeadings = (html) => {
 
 const out = resolve(values.out);
 await rm(out, { recursive: true, force: true });
+await cp(join(root, 'site'), out, { recursive: true });
 
 for (const release of releases) {
   const { version, dir } = release;

@@ -7,6 +7,7 @@ Groundwork is built from the [UX standards](skills/groundwork/references/ux-stan
 - **`dist/` is the source.** `groundwork.css` and the ES modules are hand-written; there is no build step.
 - **`design-system/`** holds the guide, the tokens and each component's guide and preview. `design-system/components/bundle.css` and `bundle.js` are **generated** from `dist/` by `node scripts/sync-design-system.mjs`; never edit them.
 - **`skills/groundwork/`** is what agents read. When a rule changes in the CSS, JavaScript or a component guide, update `SKILL.md` and `decisions.md` too.
+- **`site/`** holds the public site's icons. `favicon.svg` is hand-written; the PNGs are **rendered** from it by `python scripts/render-site-icons.py`, so re-run that after changing it. If the accent, ink or canvas tokens change, update the favicon's colours too.
 - **Tokens** are in `design-system/tokens.json` *and* in the `gw.tokens` layer of `dist/groundwork.css`. Change both together.
 
 ## Before you open a pull request

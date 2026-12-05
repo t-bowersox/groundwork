@@ -48,6 +48,7 @@ Copy everything in [`dist/`](dist) into your site at `/vendor/groundwork/2.0.0/`
 | `commands/` | `/groundwork-setup`, `/groundwork-update`, `/groundwork-check`. |
 | `scripts/` | The project checker, the contrast checker, and maintenance scripts. |
 | `examples/basic/` | A small app wired up the recommended way. |
+| `site/` | The public site's icons; `scripts/build-site.mjs` builds the rest from each release. |
 | `tests/` | The Chromium, Firefox and WebKit suite and a device-check page for real hardware. |
 
 ## Contributing
