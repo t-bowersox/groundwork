@@ -68,6 +68,7 @@ Most weeks nothing changes and the workflow stops after the snapshot, at no cost
   Only then does it run the checks and open the pull request. The pull request's CI runs the browser tests.
 
   Treat the review like any contributor's: it can misjudge a trade-off.
+- **Billing probe.** Run the workflow with *probe* checked to test which kinds of request the organization's credit pays for: a plain Messages API call, and Claude Code run directly with `claude -p`. Each is limited to a one-word reply. Results appear in the run summary. The Max plan's monthly API credits don't cover Claude Code, so a review run on them alone fails with "Credit balance is too low".
 - **Only on `main`.** The workflow runs only on `main`, and the federation rule only issues Claude API tokens there.
 
 ## Licence
