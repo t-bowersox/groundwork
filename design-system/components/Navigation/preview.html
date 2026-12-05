@@ -1,0 +1,33 @@
+<!-- @dsCard group="Navigation" height=330 -->
+<div class="demo">
+  <header>
+    <a href="#">Ledgerline</a>
+    <nav aria-label="Main">
+      <button type="button" popovertarget="nav-demo" aria-controls="nav-demo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+      <ul id="nav-demo" popover>
+        <li><a href="#" aria-current="page">Overview</a></li>
+        <li><a href="#">Invoices</a></li>
+        <li><a href="#">Customers</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+    </nav>
+  </header>
+  <div class="body">
+    <aside>
+      <nav aria-label="Settings">
+        <h2>Account</h2>
+        <ul>
+          <li><a href="#" aria-current="page">Profile</a></li>
+          <li><a href="#">Security</a></li>
+        </ul>
+        <h2>Workspace</h2>
+        <ul>
+          <li><a href="#">Members</a></li>
+          <li><a href="#">Billing</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div><h1>Profile</h1><p>Your name and photo appear on invoices you send.</p></div>
+  </div>
+</div>
+<style>.demo header{padding-inline:var(--space-5)}.body{display:grid;grid-template-columns:13rem 1fr;gap:var(--space-6);padding:var(--space-5)}</style>

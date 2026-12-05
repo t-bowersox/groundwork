@@ -1,0 +1,55 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+    tags: ['groundwork--v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Module syntax
+        run: for f in dist/*.js; do node --check "$f"; done
+      - name: Design system previews match dist/
+        run: node scripts/sync-design-system.mjs --check
+      - name: Groundwork check on the example and previews
+        run: node scripts/check.mjs examples design-system/components
+      - name: Token contrast (WCAG AA, light and dark)
+        run: node scripts/contrast.mjs
+      - name: Version is consistent
+        run: |
+          version=$(node -p "require('./.claude-plugin/plugin.json').version")
+          grep -q "version: '$version'" dist/index.js
+          grep -q "/vendor/groundwork/$version/" examples/basic/index.html
+          grep -q "/vendor/groundwork/$version/" design-system/README.md
+          grep -q "^## $version" CHANGELOG.md
+          if [[ "$GITHUB_REF" == refs/tags/groundwork--v* ]]; then test "${GITHUB_REF#refs/tags/groundwork--v}" = "$version"; fi
+
+  browsers:
+    name: Chromium, Firefox and WebKit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r tests/requirements.txt
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - run: python tests/run.py --screenshots
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: tests/output/
+          if-no-files-found: ignore

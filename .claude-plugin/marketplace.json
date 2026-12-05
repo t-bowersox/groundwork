@@ -1,0 +1,13 @@
+{
+  "name": "groundwork",
+  "owner": { "name": "t-bowersox", "url": "https://github.com/t-bowersox" },
+  "description": "Groundwork design system for Claude Code.",
+  "allowCrossMarketplaceDependenciesOn": ["googlechrome"],
+  "plugins": [
+    {
+      "name": "groundwork",
+      "source": "./",
+      "description": "Build accessible, semantic, dependency-free web UI with the Groundwork design system."
+    }
+  ]
+}

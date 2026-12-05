@@ -1,0 +1,71 @@
+<!-- @dsCard height=288 -->
+<div class="cover">
+  <svg viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: accent 208×224 (slab), ink 144×128, accent-subtle 144×144, success 80×80, warning 64×48 — sides from space-5/6/7 multiples, corners radius-lg
+      arrangement: flush modular grid in the right half, slab and ink bleeding off the top, tint bleeding off the right and bottom edges
+      pattern: dot grid at space-5 pitch in accent over the accent-subtle block — "calm, precise, a 4px grid": the system is quiet structure, not decoration
+      scales: space-4 (16) gaps, space-5 (24) pitch, radius-lg (12) corners
+    -->
+    <rect class="accent tile" x="592" y="-12" width="208" height="236" rx="12"/>
+    <rect class="ink tile" x="816" y="-12" width="160" height="140" rx="12"/>
+    <rect class="tint tile" x="816" y="144" width="160" height="160" rx="12"/>
+    <rect class="success tile" x="496" y="144" width="80" height="80" rx="12"/>
+    <rect class="warning tile" x="592" y="240" width="64" height="60" rx="12"/>
+    <circle class="dot" cx="828" cy="156" r="2.5"/>
+    <circle class="dot" cx="828" cy="180" r="2.5"/>
+    <circle class="dot" cx="828" cy="204" r="2.5"/>
+    <circle class="dot" cx="828" cy="228" r="2.5"/>
+    <circle class="dot" cx="828" cy="252" r="2.5"/>
+    <circle class="dot" cx="828" cy="276" r="2.5"/>
+    <circle class="dot" cx="852" cy="156" r="2.5"/>
+    <circle class="dot" cx="852" cy="180" r="2.5"/>
+    <circle class="dot" cx="852" cy="204" r="2.5"/>
+    <circle class="dot" cx="852" cy="228" r="2.5"/>
+    <circle class="dot" cx="852" cy="252" r="2.5"/>
+    <circle class="dot" cx="852" cy="276" r="2.5"/>
+    <circle class="dot" cx="876" cy="156" r="2.5"/>
+    <circle class="dot" cx="876" cy="180" r="2.5"/>
+    <circle class="dot" cx="876" cy="204" r="2.5"/>
+    <circle class="dot" cx="876" cy="228" r="2.5"/>
+    <circle class="dot" cx="876" cy="252" r="2.5"/>
+    <circle class="dot" cx="876" cy="276" r="2.5"/>
+    <circle class="dot" cx="900" cy="156" r="2.5"/>
+    <circle class="dot" cx="900" cy="180" r="2.5"/>
+    <circle class="dot" cx="900" cy="204" r="2.5"/>
+    <circle class="dot" cx="900" cy="228" r="2.5"/>
+    <circle class="dot" cx="900" cy="252" r="2.5"/>
+    <circle class="dot" cx="900" cy="276" r="2.5"/>
+    <circle class="dot" cx="924" cy="156" r="2.5"/>
+    <circle class="dot" cx="924" cy="180" r="2.5"/>
+    <circle class="dot" cx="924" cy="204" r="2.5"/>
+    <circle class="dot" cx="924" cy="228" r="2.5"/>
+    <circle class="dot" cx="924" cy="252" r="2.5"/>
+    <circle class="dot" cx="924" cy="276" r="2.5"/>
+    <circle class="dot" cx="948" cy="156" r="2.5"/>
+    <circle class="dot" cx="948" cy="180" r="2.5"/>
+    <circle class="dot" cx="948" cy="204" r="2.5"/>
+    <circle class="dot" cx="948" cy="228" r="2.5"/>
+    <circle class="dot" cx="948" cy="252" r="2.5"/>
+    <circle class="dot" cx="948" cy="276" r="2.5"/>
+  </svg>
+  <div class="name">
+    <h1>Groundwork</h1>
+    <p>Calm, native, dependency-free UI for web apps.</p>
+  </div>
+</div>
+<style>
+  html, body { margin: 0; background: var(--canvas); }
+  .cover { position: relative; inline-size: 960px; block-size: 288px; overflow: hidden; background: var(--canvas); }
+  .cover svg { position: absolute; inset: 0; inline-size: 960px; block-size: 288px; max-inline-size: none; }
+  .accent { fill: var(--accent); }
+  .ink { fill: var(--ink); }
+  .tint { fill: var(--accent-subtle); }
+  .success { fill: var(--success); }
+  .warning { fill: var(--warning); }
+  .dot { fill: var(--accent); }
+  .tile { rx: var(--radius-lg); }
+  .name { position: absolute; inset-inline-start: 40px; inset-block-end: 32px; max-inline-size: 440px; }
+  .name h1 { margin: 0; font-family: var(--font-sans); font-size: 72px; line-height: 0.95; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); }
+  .name p { margin: 16px 0 0; font-size: 14px; color: var(--ink-muted); }
+</style>

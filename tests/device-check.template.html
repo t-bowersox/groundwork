@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Groundwork device check</title>
+<style>
+/*GROUNDWORK_CSS*/
+</style>
+<style>
+/* Page-only helpers, outside Groundwork's layers */
+.check { position: sticky; inset-block-start: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center;
+  padding: var(--space-2) max(var(--gutter), calc((100% - var(--size-page)) / 2)); font-size: var(--text-small);
+  background: var(--surface); border-block-end: var(--border-width) solid var(--line); }
+.check output { font-variant-numeric: tabular-nums; }
+.check [data-state="ok"] { color: var(--success); font-weight: var(--weight-medium); }
+.check [data-state="bad"] { color: var(--danger); font-weight: var(--weight-medium); }
+[data-overflow] { outline: 3px dashed var(--danger) !important; outline-offset: 2px; }
+main > section + section { margin-block-start: var(--space-7); padding-block-start: var(--space-6); border-block-start: var(--border-width) solid var(--line); }
+.row { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.row > * + * { margin-block-start: 0; }
+</style>
+</head>
+<body>
+<a href="#main">Skip to content</a>
+<div class="check">
+  <span>Width <output id="vw">–</output> px</span>
+  <span>Scheme <output id="scheme">–</output></span>
+  <span>Overflow <output id="overflow">checking…</output></span>
+</div>
+<header>
+  <a href="#main">Groundwork</a>
+  <nav aria-label="Main">
+    <button type="button" popovertarget="site-menu" aria-controls="site-menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+    <ul id="site-menu" popover>
+      <li><a href="#main" aria-current="page">Overview</a></li>
+      <li><a href="#forms">Forms</a></li>
+      <li><a href="#feedback">Feedback</a></li>
+      <li><a href="#content">Content</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="main">
+  <h1>Device check</h1>
+  <p>Every Groundwork component and form control on one page. The bar at the top reports this screen's width, the colour scheme in use, and whether anything runs past the edge of the screen. Anything that does gets a red dashed outline.</p>
+  <gw-theme-switch no-persist label="Colour theme for this page"></gw-theme-switch>
+
+  <section aria-labelledby="h-buttons">
+    <h2 id="h-buttons">Buttons</h2>
+    <div data-cluster>
+      <button type="button" data-variant="primary">Save changes</button>
+      <button type="button">Cancel</button>
+      <button type="button" data-variant="quiet">Learn more</button>
+      <button type="button" data-variant="danger" command="show-modal" commandfor="confirm">Delete project…</button>
+      <button type="button" disabled>Disabled</button>
+      <button type="button" aria-label="Add item"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <h1 id="confirm-title">Delete “Q3 forecast”?</h1>
+      <p>This removes the project and its 14 files for everyone. You can’t undo this.</p>
+      <form method="dialog"><footer>
+        <button value="cancel" data-variant="secondary" autofocus>Keep project</button>
+        <button value="delete" data-variant="danger">Delete project</button>
+      </footer></form>
+    </dialog>
+  </section>
+
+  <section id="forms" aria-labelledby="h-forms">
+    <h2 id="h-forms">Forms</h2>
+    <p><small>Sample sign-up form. Nothing is sent anywhere.</small></p>
+    <form id="demo" novalidate>
+      <div class="row">
+        <div>
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required data-error="f-name-err">
+          <small id="f-name-err" data-tone="danger">Enter your name.</small>
+        </div>
+        <div>
+          <label for="f-email">Email address</label>
+          <small id="f-email-hint">We only use this to send receipts.</small>
+          <input id="f-email" name="email" type="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required aria-describedby="f-email-hint" data-error="f-email-err">
+          <small id="f-email-err" data-tone="danger">Enter an email address like name@example.com.</small>
+        </div>
+        <div>
+          <label for="f-password">Password</label>
+          <small id="f-password-hint">Eight or more characters.</small>
+          <input id="f-password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="f-password-hint" data-error="f-password-err">
+          <small id="f-password-err" data-tone="danger">Use at least 8 characters.</small>
+        </div>
+        <div>
+          <label for="f-tel">Phone</label>
+          <input id="f-tel" name="tel" type="tel" autocomplete="tel">
+        </div>
+        <div>
+          <label for="f-org">Company</label>
+          <input id="f-org" name="organization" type="text" autocomplete="organization">
+        </div>
+        <div>
+          <label for="f-country">Country</label>
+          <select id="f-country" name="country" autocomplete="country" required data-error="f-country-err">
+            <option value="">Choose a country</option>
+            <option value="CA">Canada</option>
+            <option value="MX">Mexico</option>
+            <option value="US">United States</option>
+          </select>
+          <small id="f-country-err" data-tone="danger">Choose the country you bill from.</small>
+        </div>
+        <div>
+          <label for="f-address">Address</label>
+          <textarea id="f-address" name="address" autocomplete="street-address" rows="3"></textarea>
+        </div>
+        <div>
+          <label for="f-postal">Postal code</label>
+          <input id="f-postal" name="postal-code" type="text" autocomplete="postal-code">
+        </div>
+        <div>
+          <label for="f-search">Search invoices</label>
+          <input id="f-search" name="q" type="search" autocomplete="off" value="Harbor">
+        </div>
+        <div>
+          <label for="f-seats">Seats</label>
+          <input id="f-seats" name="seats" type="number" min="1" value="4" autocomplete="off">
+        </div>
+        <div>
+          <label for="f-url">Website</label>
+          <input id="f-url" name="url" type="url" autocomplete="url">
+        </div>
+        <div>
+          <label for="f-bday">Date of birth</label>
+          <input id="f-bday" name="bday" type="date" autocomplete="bday">
+        </div>
+        <div>
+          <label for="f-start">Start date</label>
+          <input id="f-start" name="start" type="date" value="2026-12-05" autocomplete="off">
+        </div>
+        <div>
+          <label for="f-time">Meeting time</label>
+          <input id="f-time" name="time" type="time" value="09:30" autocomplete="off">
+        </div>
+        <div>
+          <label for="f-dtl">Reminder</label>
+          <input id="f-dtl" name="reminder" type="datetime-local" value="2026-12-05T09:30" autocomplete="off">
+        </div>
+        <div>
+          <label for="f-month">Billing month</label>
+          <input id="f-month" name="month" type="month" value="2026-12" autocomplete="off">
+        </div>
+        <div>
+          <label for="f-week">Sprint week</label>
+          <input id="f-week" name="week" type="week" value="2026-W49" autocomplete="off">
+        </div>
+        <div>
+          <label for="f-color">Brand colour</label>
+          <input id="f-color" name="color" type="color" value="#2c5d8f">
+        </div>
+        <div>
+          <label for="f-volume">Notification volume</label>
+          <input id="f-volume" name="volume" type="range" value="60">
+        </div>
+        <div>
+          <label for="f-file">Attachment</label>
+          <input id="f-file" name="file" type="file">
+        </div>
+        <div>
+          <label for="f-readonly">Account ID</label>
+          <input id="f-readonly" name="account" type="text" value="acct_7Q2K" readonly>
+        </div>
+        <div>
+          <label for="f-disabled">Region</label>
+          <input id="f-disabled" name="region" type="text" value="us-east" disabled>
+        </div>
+      </div>
+      <div class="row">
+        <fieldset>
+          <legend>Plan</legend>
+          <label><input type="radio" name="plan" value="starter"> Starter</label>
+          <label><input type="radio" name="plan" value="team" checked> Team</label>
+          <label><input type="radio" name="plan" value="enterprise"> Enterprise</label>
+          <label><input type="radio" name="plan" value="legacy" disabled> Legacy (retired)</label>
+        </fieldset>
+        <fieldset>
+          <legend>Notifications</legend>
+          <label><input type="checkbox" id="all" name="all"> All notifications</label>
+          <label><input type="checkbox" name="comments" checked> Comments</label>
+          <label><input type="checkbox" name="summary"> Weekly summary</label>
+          <label><input type="checkbox" name="billing" checked disabled> Billing (always on)</label>
+        </fieldset>
+      </div>
+      <footer>
+        <button>Create account</button>
+        <button type="reset">Reset</button>
+      </footer>
+    </form>
+  </section>
+
+  <section id="feedback" aria-labelledby="h-feedback">
+    <h2 id="h-feedback">Feedback</h2>
+    <div data-stack>
+      <aside role="note"><strong>Heads up.</strong><p>Invoices now default to net-30 terms.</p></aside>
+      <div role="status" data-tone="success"><strong>Saved.</strong><p>Your profile changes are live.</p></div>
+      <aside role="note" data-tone="warning"><strong>Card expires soon.</strong><p>Update your payment method before 31 December.</p></aside>
+      <div role="alert" data-tone="danger"><strong>Payment failed.</strong><p>Your bank declined the charge. Try another card.</p></div>
+      <div><label for="p-upload">Upload</label><progress id="p-upload" value="40" max="100">40%</progress></div>
+      <div><label for="m-storage">Storage used</label><meter id="m-storage" min="0" max="100" low="70" high="90" optimum="20" value="45">45%</meter></div>
+      <div><label for="m-quota">API quota used</label><meter id="m-quota" min="0" max="100" low="70" high="90" optimum="20" value="80">80%</meter></div>
+      <div><label for="m-errors">Error budget used</label><meter id="m-errors" min="0" max="100" low="70" high="90" optimum="20" value="96">96%</meter></div>
+    </div>
+  </section>
+
+  <section id="content" aria-labelledby="h-content">
+    <h2 id="h-content">Content</h2>
+    <gw-tabs label="Project settings">
+      <section><h3>General</h3><p>Name, description and the default branch for this project.</p></section>
+      <section><h3>Members</h3><p>Four people can edit this project.</p></section>
+      <section><h3>Danger zone</h3><p>Archive or delete the project.</p></section>
+    </gw-tabs>
+    <h3>Billing questions</h3>
+    <details>
+      <summary>Can I change my plan later?</summary>
+      <p>Yes. Upgrades apply right away; downgrades take effect at the end of the billing period.</p>
+    </details>
+    <details>
+      <summary>Where is my data stored?</summary>
+      <p>In the region you picked when you created the workspace.</p>
+    </details>
+    <h3>Recent invoices</h3>
+    <div role="region" aria-labelledby="inv-cap" tabindex="0">
+      <table>
+        <caption id="inv-cap" data-visually-hidden>Recent invoices</caption>
+        <thead><tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Due</th><th scope="col" data-align="end">Amount (USD)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="#content">INV-1042</a></th><td>Harbor &amp; Pine</td><td>12 Dec 2026</td><td data-align="end">4,200.00</td></tr>
+          <tr aria-selected="true"><th scope="row"><a href="#content">INV-1041</a></th><td>Northwind Supply</td><td>8 Dec 2026</td><td data-align="end">860.50</td></tr>
+          <tr><th scope="row"><a href="#content">INV-1040</a></th><td>Okafor Studio</td><td>1 Dec 2026</td><td data-align="end">12,075.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Body text with a <a href="#main">link</a>, <code>inline code</code>, <kbd>⌘</kbd> <kbd>K</kbd> and <mark>highlighted</mark> words.</p>
+  </section>
+</main>
+<footer>Groundwork device check. Sample content only.</footer>
+
+<script>
+/*GROUNDWORK_JS*/
+</script>
+<script>
+{
+  const vw = document.getElementById('vw');
+  const scheme = document.getElementById('scheme');
+  const overflow = document.getElementById('overflow');
+  document.getElementById('all').indeterminate = true;
+
+  const form = document.getElementById('demo');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) Groundwork.focusFirstInvalid(form);
+  });
+
+  const check = () => {
+    const width = document.documentElement.clientWidth;
+    vw.textContent = String(width);
+    const choice = Groundwork.getColorScheme();
+    const dark = choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+      || (choice === 'system' && document.documentElement.dataset.theme === 'dark' && !matchMedia('(prefers-color-scheme: light)').matches);
+    scheme.textContent = choice === 'system' ? `system (${dark ? 'dark' : 'light'})` : choice;
+    for (const el of document.querySelectorAll('[data-overflow]')) el.removeAttribute('data-overflow');
+    const offenders = [...document.querySelectorAll('main *, header *')].filter((el) => {
+      if (el.closest('[role="region"], [popover], dialog, [data-visually-hidden]')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && (r.right > width + 0.5 || r.left < -0.5);
+    });
+    for (const el of offenders) el.setAttribute('data-overflow', '');
+    const pageScrolls = document.documentElement.scrollWidth > width;
+    const bad = offenders.length > 0 || pageScrolls;
+    overflow.dataset.state = bad ? 'bad' : 'ok';
+    overflow.textContent = bad
+      ? `${offenders.length} element${offenders.length === 1 ? '' : 's'} past the edge${pageScrolls ? ', page scrolls sideways' : ''}`
+      : 'none';
+  };
+  const checker = new ResizeObserver(() => requestAnimationFrame(check));
+  checker.observe(document.documentElement);
+  document.addEventListener('gw-color-scheme-change', () => requestAnimationFrame(check));
+  addEventListener('load', check);
+  check();
+}
+</script>
+</body>
+</html>

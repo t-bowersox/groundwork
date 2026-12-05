@@ -1,0 +1,33 @@
+<main style="padding:16px">
+  <form id="f" novalidate>
+    <div><label for="t-text">Text</label><input id="t-text" type="text" value="Ledgerline"></div>
+    <div><label for="t-search">Search</label><input id="t-search" type="search" value="invoices"></div>
+    <div><label for="t-email">Email</label><input id="t-email" type="email" value="a@b.co"></div>
+    <div><label for="t-password">Password</label><input id="t-password" type="password" value="secret"></div>
+    <div><label for="t-tel">Phone</label><input id="t-tel" type="tel" value="555 0100"></div>
+    <div><label for="t-url">Website</label><input id="t-url" type="url" value="https://example.com"></div>
+    <div><label for="t-number">Seats</label><input id="t-number" type="number" value="4"></div>
+    <div><label for="t-date">Date</label><input id="t-date" type="date" value="2026-12-05"></div>
+    <div><label for="t-time">Time</label><input id="t-time" type="time" value="09:30"></div>
+    <div><label for="t-dtl">Date and time</label><input id="t-dtl" type="datetime-local" value="2026-12-05T09:30"></div>
+    <div><label for="t-month">Month</label><input id="t-month" type="month" value="2026-12"></div>
+    <div><label for="t-week">Week</label><input id="t-week" type="week" value="2026-W49"></div>
+    <div><label for="t-color">Colour</label><input id="t-color" type="color" value="#2c5d8f"></div>
+    <div><label for="t-range">Volume</label><input id="t-range" type="range" value="60"></div>
+    <div><label for="t-file">Attachment</label><input id="t-file" type="file"></div>
+    <div><label for="t-select">Plan</label><select id="t-select"><option>Team</option></select></div>
+    <div><label for="t-area">Notes</label><textarea id="t-area">Hello</textarea></div>
+    <fieldset><legend>Options</legend>
+      <label><input type="checkbox" checked> Checked</label>
+      <label><input type="checkbox"> Unchecked</label>
+      <label><input type="checkbox" id="t-ind"> Indeterminate</label>
+      <label><input type="checkbox" disabled checked> Disabled</label>
+      <label><input type="radio" name="r" checked> Radio on</label>
+      <label><input type="radio" name="r"> Radio off</label>
+      <label><input type="radio" name="r2" disabled> Radio disabled</label>
+    </fieldset>
+    <div><label for="t-progress">Upload</label><progress id="t-progress" value="40" max="100">40%</progress></div>
+    <div><label for="t-meter">Storage</label><meter id="t-meter" value="0.7">70%</meter></div><div><label for="t-m2">Quota</label><meter id="t-m2" min="0" max="100" low="60" high="85" optimum="20" value="72">72%</meter></div><div><label for="t-m3">Errors</label><meter id="t-m3" min="0" max="100" low="60" high="85" optimum="20" value="95">95%</meter></div>
+  </form>
+</main>
+<script>document.getElementById('t-ind').indeterminate = true;</script>

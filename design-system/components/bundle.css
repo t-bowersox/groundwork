@@ -1,0 +1,1066 @@
+/*
+ * Groundwork — a calm, dependency-free design system for web apps.
+ * Native HTML elements, styled by semantic selectors, in cascade layers.
+ *
+ * Layer order (lowest → highest priority):
+ *   gw.reset · gw.tokens · gw.base · gw.layout · gw.components · gw.utilities
+ * Your own unlayered CSS always wins over every Groundwork layer, so
+ * customizing never needs !important or higher specificity.
+ */
+@layer gw.reset, gw.tokens, gw.base, gw.layout, gw.components, gw.utilities;
+
+/* ───────────────────────── reset ─────────────────────────
+   Targeted, not global: no rules on `*`, so web components and
+   lower layers can still override everything here. */
+@layer gw.reset {
+  :where(html, body, div, span, main, header, footer, nav, aside, section, article, search,
+         h1, h2, h3, h4, h5, h6, p, blockquote, pre, figure, figcaption, hr,
+         ul, ol, li, dl, dt, dd, menu, form, fieldset, legend, label, input, select, textarea, button, output,
+         table, caption, thead, tbody, tfoot, tr, th, td, details, summary, dialog, progress, meter,
+         img, picture, video, canvas, svg, iframe, a, small, strong, em, code, kbd, samp),
+  :where(div, span, li, td, th, p, a, button, label, summary, input, dialog, nav, ul, header, aside, section, article)::before,
+  :where(div, span, li, td, th, p, a, button, label, summary, input, dialog, nav, ul, header, aside, section, article)::after {
+    box-sizing: border-box;
+  }
+  :where(body, h1, h2, h3, h4, h5, h6, p, blockquote, pre, figure, hr, ul, ol, dl, dd, menu, fieldset, legend, table, caption) { margin: 0; }
+  :where(html) { -webkit-text-size-adjust: none; text-size-adjust: none; }
+  :where(img, picture, video, canvas, svg) { display: block; max-inline-size: 100%; block-size: auto; }
+  :where(input, button, textarea, select) { font: inherit; letter-spacing: inherit; }
+  :where(p, h1, h2, h3, h4, h5, h6, li, dt, dd, figcaption, td, th) { overflow-wrap: break-word; }
+}
+
+/* ───────────────────────── tokens ───────────────────────── */
+@layer gw.tokens {
+  :root {
+    /* Colour scheme: follows the OS ("light dark") unless
+       <meta name="color-scheme" content="light|dark"> pins it (see below). */
+    color-scheme: light dark;
+
+    /* colour — light-dark(light, dark) */
+    --canvas:          light-dark(#f6f5f2, #141619);
+    --surface:         light-dark(#ffffff, #1c1f23);
+    --surface-sunken:  light-dark(#eceae5, #0f1114);
+    --ink:             light-dark(#1d2126, #e7e9ec);
+    --ink-muted:       light-dark(#545b64, #a3aab3);
+    --line:            light-dark(#d9d6cf, #2f343b);
+    --line-strong:     light-dark(#858b93, #6c737d);
+    --accent:          light-dark(#2c5d8f, #8db6e3);
+    --accent-hover:    light-dark(#234b75, #a9c9ec);
+    --on-accent:       light-dark(#ffffff, #0e1a27);
+    --accent-subtle:   light-dark(#e4ecf5, #1d2a38);
+    --focus-ring:      var(--accent);
+    --info:            var(--accent);
+    --info-subtle:     var(--accent-subtle);
+    --success:         light-dark(#1b6656, #7fcbb6);
+    --success-subtle:  light-dark(#dff0eb, #15302a);
+    --warning:         light-dark(#855300, #e8b45c);
+    --warning-subtle:  light-dark(#fbefd6, #33280f);
+    --danger:          light-dark(#a72f1d, #f0a092);
+    --danger-subtle:   light-dark(#f9e4e0, #3a1d19);
+    --on-danger:       light-dark(#ffffff, #2a0f0b);
+    --shadow-ink:      light-dark(rgb(20 24 30 / 0.08), rgb(0 0 0 / 0.45));
+    --backdrop:        light-dark(rgb(20 24 30 / 0.4), rgb(0 0 0 / 0.6));
+
+    /* type */
+    --font-sans: system-ui, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+    --text-display: clamp(2rem, 1.5rem + 2.5vw, 2.5rem);
+    --text-h1: clamp(1.75rem, 1.5rem + 1.25vw, 2rem);
+    --text-h2: 1.5rem;
+    --text-h3: 1.25rem;
+    --text-body: 1rem;
+    --text-label: 0.9375rem;
+    --text-small: 0.875rem;
+    --weight-regular: 400;
+    --weight-medium: 550;
+    --weight-strong: 650;
+
+    /* space (4px base, rem so it scales with the user's text size) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+
+    /* radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 999px;
+
+    /* elevation */
+    --shadow-raised: 0 1px 2px var(--shadow-ink), 0 4px 12px var(--shadow-ink);
+    --shadow-overlay: 0 2px 4px var(--shadow-ink), 0 16px 40px var(--shadow-ink);
+
+    /* size */
+    --size-target: 3rem;
+    --size-measure: 64ch; /* about 80 characters of running text */
+    --size-page: 72rem;
+    --gutter: clamp(var(--space-4), 4vw, var(--space-6));
+    --border-width: 1px;
+    --indicator-width: 3px;
+
+    /* motion: colour changes keep their timing under reduced motion;
+       movement is only ever added inside prefers-reduced-motion: no-preference */
+    --duration-quick: 120ms;
+    --duration-calm: 200ms;
+    --duration-fade: 100ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* icons: single-colour SVGs, drawn with mask so they take the current text colour */
+    --icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm1 13H9V9h2v5.5ZM10 7.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z'/%3E%3C/svg%3E");
+    --icon-success: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm-1.2 12.4-3.7-3.7 1.4-1.4 2.3 2.3 4.9-4.9 1.4 1.4-6.3 6.3Z'/%3E%3C/svg%3E");
+    --icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 1.5 .8 18h18.4L10 1.5ZM11 15H9v-2h2v2Zm0-3.5H9V7h2v4.5Z'/%3E%3C/svg%3E");
+    --icon-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M6.5 1.5h7l5 5v7l-5 5h-7l-5-5v-7l5-5ZM11 14.5H9v-2h2v2Zm0-3.5H9V5.5h2V11Z'/%3E%3C/svg%3E");
+    --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.5 12 13 4.5' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --icon-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8h9' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    /* Bigger targets on touch screens */
+    @media (pointer: coarse) { --size-target: 3.25rem; }
+
+    /* Pin the scheme from the page's <meta name="color-scheme">, which the
+       theme switch (or your head script) updates. CSS never depends on JS:
+       with no script the meta stays "light dark" and the OS decides. */
+    &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+    &:has(> head > meta[name="color-scheme"][content="dark"])  { color-scheme: dark; }
+    /* Server-rendered alternative, also used by embedded previews */
+    &[data-theme="light"] { color-scheme: light; }
+    &[data-theme="dark"]  { color-scheme: dark; }
+  }
+
+  /* More contrast: muted text becomes near-full ink, hairlines become real borders. */
+  @media (prefers-contrast: more) {
+    :root {
+      --ink:          light-dark(#000000, #ffffff);
+      --ink-muted:    light-dark(#2a2e33, #d5d9de);
+      --line:         light-dark(#5f656d, #9aa1aa);
+      --line-strong:  light-dark(#2a2e33, #d5d9de);
+      --accent:       light-dark(#17426d, #b5d3f2);
+      --accent-hover: light-dark(#0f2f50, #d0e3f7);
+      --on-accent:    light-dark(#ffffff, #000000);
+      --border-width: 2px;
+    }
+  }
+}
+
+/* ───────────────────────── base: plain elements ───────────────────────── */
+@layer gw.base {
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.6;
+    accent-color: var(--accent);
+    hanging-punctuation: first last;
+    @media (prefers-reduced-motion: no-preference) {
+      &:focus-within { scroll-behavior: smooth; }
+    }
+  }
+  body { min-block-size: 100dvb; font-size: var(--text-body); }
+
+  h1, h2, h3, h4, h5, h6, th { text-wrap: balance; }
+  h1, h2, h3, h4, h5, h6 { line-height: 1.25; color: var(--ink); }
+  h1 { font-size: var(--text-h1); font-weight: var(--weight-strong); letter-spacing: -0.005em; }
+  h2 { font-size: var(--text-h2); font-weight: 600; line-height: 1.3; }
+  h3 { font-size: var(--text-h3); font-weight: 600; line-height: 1.4; }
+  h4, h5, h6 { font-size: var(--text-body); font-weight: 600; }
+  p, li, dd, blockquote { text-wrap: pretty; }
+  :where(p, ul, ol, dl, blockquote, figure) { max-inline-size: var(--size-measure); }
+
+  /* vertical rhythm: siblings inside flow content get a calm, consistent gap */
+  :where(article, section, main, aside, dialog, li, td, blockquote, [role="tabpanel"]) > * + * { margin-block-start: var(--space-4); }
+  :where(article, section, main) > * + :is(h2, h3) { margin-block-start: var(--space-6); }
+
+  :where(ul, ol) { padding-inline-start: var(--space-5); }
+  :where(li + li) { margin-block-start: var(--space-1); }
+  li::marker { color: var(--ink-muted); }
+  dt { font-weight: 600; }
+  dd { color: var(--ink-muted); }
+
+  a {
+    color: var(--accent);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: color var(--duration-quick) var(--ease), text-decoration-thickness var(--duration-quick) var(--ease);
+    &:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+  }
+
+  strong, b { font-weight: var(--weight-strong); }
+  small { font-size: var(--text-small); color: var(--ink-muted); }
+  mark { background: var(--warning-subtle); color: var(--ink); padding-inline: 0.15em; border-radius: var(--radius-sm); }
+  abbr[title] { text-decoration: underline dotted; cursor: help; }
+  hr { border: 0; border-block-start: var(--border-width) solid var(--line); margin-block: var(--space-6); }
+
+  blockquote {
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface-sunken);
+    border-radius: var(--radius-md);
+  }
+  figcaption { font-size: var(--text-small); color: var(--ink-muted); margin-block-start: var(--space-2); }
+
+  code, kbd, samp, pre { font-family: var(--font-mono); font-size: 0.9375em; }
+  :not(pre) > code, kbd {
+    padding: 0.1em 0.35em;
+    background: var(--surface-sunken);
+    border-radius: var(--radius-sm);
+  }
+  kbd { border: var(--border-width) solid var(--line); border-block-end-width: 2px; }
+  pre {
+    padding: var(--space-4);
+    background: var(--surface-sunken);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+
+  ::selection { background: var(--accent-subtle); color: var(--ink); }
+
+  /* one focus style for everything: visible, 2px, offset, never removed */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ───────────────────────── layout: landmarks ───────────────────────── */
+@layer gw.layout {
+  body { display: flex; flex-direction: column; }
+
+  /* Every landmark that is a direct child of body gets the page container. */
+  body > :is(header, main, footer) {
+    inline-size: 100%;
+    padding-inline: max(var(--gutter), calc((100% - var(--size-page)) / 2));
+  }
+  body > main { flex: 1; padding-block: var(--space-6) var(--space-8); }
+  body > footer {
+    padding-block: var(--space-6);
+    border-block-start: var(--border-width) solid var(--line);
+    color: var(--ink-muted);
+    font-size: var(--text-small);
+  }
+
+  /* Sidebar layout: <main> containing <aside> first, then the content */
+  main:has(> aside:first-child) {
+    display: grid;
+    gap: var(--space-6);
+    grid-template-columns: 1fr;
+    align-items: start;
+    & > * + * { margin-block-start: 0; }
+    @media (min-width: 56rem) {
+      grid-template-columns: 15rem minmax(0, 1fr);
+      & > aside { position: sticky; inset-block-start: var(--space-5); }
+    }
+  }
+
+  /* Skip link: the first link in body, visible on focus */
+  body > a:first-child[href^="#"] {
+    position: absolute;
+    inset-inline-start: var(--space-4);
+    inset-block-start: var(--space-4);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+    &:not(:focus) {
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0;
+    }
+  }
+}
+
+/* ───────────────────────── components ───────────────────────── */
+@layer gw.components {
+
+  /* ── Button ── */
+  /* Use <button>, not <input type="button|submit|reset"> */
+  button,
+  ::file-selector-button {
+    --_bg: var(--surface);
+    --_ink: var(--ink);
+    --_border: var(--line-strong);
+    --_bg-hover: var(--surface-sunken);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--size-target);
+    min-inline-size: var(--size-target);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    color: var(--_ink);
+    background: var(--_bg);
+    border: var(--border-width) solid var(--_border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: background-color var(--duration-quick) var(--ease), border-color var(--duration-quick) var(--ease), color var(--duration-quick) var(--ease);
+  }
+  button {
+    &:hover:not(:disabled, [aria-disabled="true"]) { background: var(--_bg-hover); }
+    &[aria-busy="true"] { cursor: progress; }
+    & > svg { inline-size: 1.25em; block-size: 1.25em; flex: none; }
+  }
+
+  /* Primary: the submit button of a form, or any button that asks for it.
+     :where() keeps these at element-level specificity so a data-variant always wins. */
+  :where(form button:not([type="button"], [type="reset"])),
+  button[data-variant="primary"] {
+    --_bg: var(--accent);
+    --_ink: var(--on-accent);
+    --_border: var(--accent);
+    --_bg-hover: var(--accent-hover);
+  }
+  button {
+    &[data-variant="secondary"] {
+      --_bg: var(--surface);
+      --_ink: var(--ink);
+      --_border: var(--line-strong);
+      --_bg-hover: var(--surface-sunken);
+    }
+    &[data-variant="danger"] {
+      --_bg: var(--danger);
+      --_ink: var(--on-danger);
+      --_border: var(--danger);
+      --_bg-hover: color-mix(in oklab, var(--danger) 85%, var(--ink));
+    }
+    &[data-variant="quiet"] {
+      --_bg: transparent;
+      --_border: transparent;
+      --_ink: var(--accent);
+      --_bg-hover: var(--accent-subtle);
+    }
+    /* last, so a disabled button of any variant looks disabled */
+    &:is(:disabled, [aria-disabled="true"]) {
+      --_bg: var(--surface-sunken);
+      --_ink: var(--ink-muted);
+      --_border: var(--line);
+      cursor: not-allowed;
+    }
+  }
+
+  /* ── Form fields ──
+     <label>, then an optional hint <small>, then the control, then an optional error <small data-tone="danger">.
+     The hint sits above the control so autocomplete pop-ups never cover it. */
+  label, legend { font-size: var(--text-label); font-weight: var(--weight-medium); color: var(--ink); }
+  label:has(~ :is(input, select, textarea)):not(:has(> input)) {
+    display: block;
+    margin-block-end: var(--space-2);
+    /* Required: the "*" is hidden from screen readers, which announce `required` themselves */
+    &:has(~ :is(input, select, textarea):required)::after {
+      content: " *" / "";
+      color: var(--danger);
+    }
+    & + small { display: block; margin-block: calc(-1 * var(--space-1)) var(--space-2); }
+  }
+
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]), select, textarea) {
+    /* appearance: none drops engine-specific depth (iOS Safari's inset shadow and rounding)
+       while keeping each control's own picker, spinner and clear button */
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0; /* lets date and time fields shrink with their container (iOS sets a minimum) */
+    max-inline-size: 32rem;
+    min-block-size: var(--size-target);
+    padding: var(--space-2) var(--space-3);
+    font-size: max(1rem, 1em); /* never below 16px, so iOS does not zoom */
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border-width) solid var(--line-strong);
+    border-radius: var(--radius-md);
+    transition: border-color var(--duration-quick) var(--ease);
+    &::placeholder { color: var(--ink-muted); opacity: 1; }
+    &:hover:not(:disabled, :focus-visible) { border-color: var(--ink-muted); }
+    &:focus-visible { outline-offset: 0; border-color: var(--focus-ring); }
+    &:disabled { background: var(--surface-sunken); color: var(--ink-muted); cursor: not-allowed; }
+    &:read-only:not(select) { background: var(--surface-sunken); }
+    /* error text after the control */
+    & ~ small { display: block; margin-block-start: var(--space-2); }
+  }
+  textarea { min-block-size: 6rem; resize: vertical; line-height: 1.5; }
+
+  /* Drop-down selects: the standard, unprefixed `appearance: none` replaces each engine's own
+     box (WebKit's in particular) with Groundwork's; the options list stays the platform's
+     own (iOS picker wheel included). The arrow is two gradients in a colour token, so it
+     follows the theme. List-box selects (multiple, or size > 1) keep their native look. */
+  select:not([multiple], [size]:not([size="1"])) {
+    --_arrow: var(--ink-muted);
+    --_arrow-end: 1.125rem; /* distance from the inline-end edge */
+    appearance: none;
+    padding-inline-end: calc(var(--space-3) + 1.75rem);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--_arrow) 50%),
+      linear-gradient(135deg, var(--_arrow) 50%, transparent 50%);
+    background-size: 0.375rem 0.375rem;
+    background-repeat: no-repeat;
+    background-position:
+      calc(100% - var(--_arrow-end) - 0.375rem) 55%,
+      calc(100% - var(--_arrow-end)) 55%;
+    &:dir(rtl) {
+      background-position:
+        var(--_arrow-end) 55%,
+        calc(var(--_arrow-end) + 0.375rem) 55%;
+    }
+    &:disabled { --_arrow: var(--line-strong); }
+    /* Forced colours remove author backgrounds, and the arrow with them: hand back to the native control */
+    @media (forced-colors: active) {
+      appearance: auto;
+      padding-inline-end: var(--space-3);
+      background-image: none;
+    }
+  }
+  select:is([multiple], [size]:not([size="1"])) { appearance: auto; padding: var(--space-1); }
+
+  /* iOS centres date and time values and gives them a fixed height; keep them aligned like text.
+     A WebKit-only pseudo-element, in its own rule so other engines simply skip it. */
+  input::-webkit-date-and-time-value { text-align: start; min-block-size: 1lh; }
+
+  /* ── Checkboxes and radios: drawn by Groundwork, still real inputs ──
+     appearance: none gives the same look in every engine (no Safari depth effects,
+     no reliance on accent-color, whose Safari tick contrast varies). */
+  input:is([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    flex: none;
+    margin: 0;
+    margin-block-start: 0.2rem;
+    background: var(--surface);
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color var(--duration-quick) var(--ease), border-color var(--duration-quick) var(--ease);
+    &::before {
+      content: "";
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      background-color: var(--on-accent);
+      mask: var(--_mark, none) center / contain no-repeat;
+      scale: 0;
+      @media (prefers-reduced-motion: no-preference) { transition: scale var(--duration-quick) var(--ease); }
+      @media (forced-colors: active) { background-color: CanvasText; }
+    }
+    /* :indeterminate only for checkboxes: a radio group with nothing chosen also matches it */
+    &:hover:not(:disabled, :checked, :where([type="checkbox"]):indeterminate) { border-color: var(--ink-muted); }
+    &:is(:checked, :where([type="checkbox"]):indeterminate) {
+      background: var(--accent);
+      border-color: var(--accent);
+      &::before { scale: 1; }
+    }
+    &:checked { --_mark: var(--icon-check); }
+    &:where([type="checkbox"]):indeterminate { --_mark: var(--icon-dash); }
+    &:disabled {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+      cursor: not-allowed;
+      &:is(:checked, :where([type="checkbox"]):indeterminate) { background: var(--line-strong); border-color: var(--line-strong); }
+    }
+    &:is(:user-invalid, [aria-invalid="true"]) { border-color: var(--danger); }
+  }
+  input[type="radio"] {
+    border-radius: var(--radius-full);
+    &::before { --_mark: none; inline-size: 0.5rem; block-size: 0.5rem; border-radius: var(--radius-full); }
+    &:checked { background: var(--surface); &::before { background-color: var(--accent); } }
+    &:disabled:checked { background: var(--surface-sunken); &::before { background-color: var(--line-strong); } }
+  }
+
+  /* ── Colour picker: a target-sized swatch ── */
+  input[type="color"] {
+    appearance: none;
+    display: block;
+    inline-size: calc(var(--size-target) * 1.5);
+    block-size: var(--size-target);
+    padding: var(--space-1);
+    background: var(--surface);
+    border: var(--border-width) solid var(--line-strong);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  /* The swatch inside has no standard selector; these engine pseudo-elements are the only hook,
+     each in its own rule so an engine that doesn't know one skips just that rule. */
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--radius-sm); }
+  input[type="color"]::-moz-color-swatch { border: 0; border-radius: var(--radius-sm); }
+
+  /* ── Range, progress, meter: full field width, native rendering in the accent colour ── */
+  input[type="range"] {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 32rem;
+    min-block-size: var(--size-target); /* the whole row is the touch target */
+    margin: 0;
+    cursor: pointer;
+  }
+  progress, meter {
+    --_track: var(--surface-sunken);
+    --_fill: var(--accent);
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 32rem;
+    block-size: 0.75rem;
+    background: var(--_track);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    @media (forced-colors: active) { appearance: auto; }
+  }
+  /* A meter's colour says whether its value is in the good range */
+  meter { --_fill: var(--success); }
+  /* Bars have no standard selectors; these engine pseudo-elements are the only hook,
+     one rule each so an engine skips only the ones it doesn't know. */
+  :is(progress, meter)::-webkit-progress-bar { background: var(--_track); }
+  progress::-webkit-progress-value { background: var(--_fill); border-radius: var(--radius-full); }
+  progress::-moz-progress-bar { background: var(--_fill); border-radius: var(--radius-full); }
+  meter::-webkit-meter-bar { background: var(--_track); border: 0; block-size: 100%; }
+  meter::-webkit-meter-optimum-value { background: var(--success); border-radius: var(--radius-full); }
+  meter::-webkit-meter-suboptimum-value { background: var(--warning); border-radius: var(--radius-full); }
+  meter::-webkit-meter-even-less-good-value { background: var(--danger); border-radius: var(--radius-full); }
+  meter::-moz-meter-bar { background: var(--success); border-radius: var(--radius-full); }
+  meter:-moz-meter-sub-optimum::-moz-meter-bar { background: var(--warning); }
+  meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--danger); }
+  label:has(~ :is(progress, meter)) { display: block; margin-block-end: var(--space-2); }
+
+  /* A wrapping label is the whole tap target, at least size-target tall */
+  label:has(> input:is([type="checkbox"], [type="radio"])) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-body);
+    min-block-size: var(--size-target);
+    padding-block: var(--space-2);
+    cursor: pointer;
+    &:has(> input:disabled) { color: var(--ink-muted); cursor: not-allowed; }
+  }
+
+  fieldset {
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-5);
+    min-inline-size: 0;
+    max-inline-size: 32rem;
+    & > legend { padding-inline: var(--space-2); margin-inline-start: calc(-1 * var(--space-2)); }
+  }
+
+  /* Invalid: only once the user has interacted (:user-invalid) or when the server says so.
+     groundwork/fields keeps aria-invalid in step with :user-invalid for screen readers.
+     Range sliders always hold a valid value, so they are left out. */
+  :is(input:not([type="range"]), select, textarea):is(:user-invalid, [aria-invalid="true"]) {
+    border-color: var(--danger);
+    border-width: 2px;
+  }
+  small[data-tone="danger"] {
+    color: var(--danger);
+    font-weight: var(--weight-medium);
+    &::before { content: "Error: "; }
+  }
+  /* An error message stays hidden until its field is invalid */
+  :is(input, select, textarea):not(:user-invalid, [aria-invalid="true"]) ~ small[data-tone="danger"] { display: none; }
+
+  /* a form is a calm vertical stack; a label sits closer to its control than to the next field */
+  form > * + * { margin-block-start: var(--space-5); }
+  :where(form > footer, dialog footer, [data-actions]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  /* ── Disclosure: details / summary ── */
+  details {
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    & + details { margin-block-start: var(--space-2); }
+    & > summary ~ * { margin-inline: var(--space-4); }
+    & > summary + * { margin-block-start: var(--space-1); }
+    &[open] > :last-child:not(summary) { margin-block-end: var(--space-4); }
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--size-target);
+    padding: var(--space-2) var(--space-4);
+    font-weight: var(--weight-medium);
+    list-style: none;
+    border-radius: inherit;
+    &::-webkit-details-marker { display: none; }
+    /* chevron right before the label, drawn as a mask so it follows the text colour */
+    &::before {
+      content: "";
+      flex: none;
+      inline-size: 1rem;
+      block-size: 1rem;
+      background-color: currentColor;
+      mask: var(--icon-chevron) center / contain no-repeat;
+      rotate: -90deg;
+    }
+    &:dir(rtl)::before { rotate: 90deg; }
+    details[open] > &::before { rotate: 0deg; }
+    @media (prefers-reduced-motion: no-preference) {
+      &::before { transition: rotate var(--duration-calm) var(--ease); }
+    }
+  }
+  summary:where(:not([aria-disabled="true"])) {
+    cursor: pointer;
+    &:hover { background: var(--surface-sunken); }
+  }
+  /* Optional slide; browsers without interpolate-size simply open instantly */
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+      transition: block-size var(--duration-calm) var(--ease), content-visibility var(--duration-calm);
+      transition-behavior: allow-discrete;
+    }
+    details:not([open])::details-content { block-size: 0; }
+  }
+
+  /* ── Dialog: always opened modally (command="show-modal" or showModal()) ── */
+  dialog {
+    inline-size: min(100% - 2 * var(--space-4), 32rem);
+    max-block-size: min(100dvb - 2 * var(--space-4), 40rem);
+    margin: auto;
+    padding: var(--space-5);
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+    overflow-y: auto;
+    & > h1:first-child { font-size: var(--text-h3); font-weight: 600; }
+    & footer { justify-content: flex-end; margin-block-start: var(--space-5); }
+  }
+  /* Keep scroll from chaining to the page behind (no overflow lock on html/body) */
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop {
+    background: var(--backdrop);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  /* Entry and exit: a fade everywhere, plus a short lift when motion is welcome */
+  dialog, dialog::backdrop {
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: var(--duration-calm);
+    transition-timing-function: var(--ease);
+    transition-behavior: allow-discrete;
+    @media (prefers-reduced-motion: reduce) { transition-duration: var(--duration-fade); }
+  }
+  dialog[open], dialog[open]::backdrop {
+    opacity: 1;
+    @starting-style { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog { translate: 0 0.5rem; }
+    dialog[open] {
+      translate: 0 0;
+      @starting-style { translate: 0 0.5rem; }
+    }
+  }
+
+  /* ── Notice: role="note" (static), role="status" (polite live), role="alert" (urgent live) ── */
+  :where([role="note"], [role="status"], [role="alert"]):where(:not(small, output:empty)) {
+    --_tone: var(--info);
+    --_tint: var(--info-subtle);
+    --_glyph: var(--icon-info);
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    column-gap: var(--space-3);
+    align-items: start;
+    max-inline-size: var(--size-measure);
+    padding: var(--space-3) var(--space-4);
+    color: var(--ink);
+    background: var(--_tint);
+    border: var(--border-width) solid color-mix(in oklab, var(--_tone) 35%, transparent);
+    border-radius: var(--radius-md);
+    &::before {
+      content: "";
+      grid-row: 1 / span 9;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      margin-block-start: 0.15rem;
+      background: var(--_tone);
+      mask: var(--_glyph) center / contain no-repeat;
+    }
+    & > * { grid-column: 2; }
+    & > * + * { margin-block-start: var(--space-1); }
+    & > strong:first-child { color: var(--_tone); }
+  }
+  [data-tone="success"] {
+    --_tone: var(--success);
+    --_tint: var(--success-subtle);
+    --_glyph: var(--icon-success);
+  }
+  [data-tone="warning"] {
+    --_tone: var(--warning);
+    --_tint: var(--warning-subtle);
+    --_glyph: var(--icon-warning);
+  }
+  [data-tone="danger"] {
+    --_tone: var(--danger);
+    --_tint: var(--danger-subtle);
+    --_glyph: var(--icon-danger);
+  }
+
+  /* ── Table ── */
+  table {
+    inline-size: 100%;
+    border-collapse: separate; /* separate, so sticky headers keep their borders */
+    border-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface);
+
+    & caption { text-align: start; font-weight: var(--weight-medium); padding-block-end: var(--space-2); caption-side: top; }
+    & :is(th, td) {
+      padding: var(--space-3);
+      text-align: start;
+      vertical-align: top;
+      border-block-end: var(--border-width) solid var(--line);
+      &[data-align="end"] { text-align: end; }
+    }
+    & thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      font-size: var(--text-label);
+      font-weight: var(--weight-medium);
+      color: var(--ink-muted);
+      background: var(--surface-sunken);
+      border-block-end-color: var(--line-strong);
+      white-space: nowrap;
+    }
+    & tbody tr {
+      &:hover { background: color-mix(in oklab, var(--accent-subtle) 50%, transparent); }
+      &[aria-selected="true"] { background: var(--accent-subtle); }
+    }
+    & tfoot :is(td, th) { font-weight: var(--weight-medium); border-block-end: 0; }
+  }
+  /* Scroll region: <div role="region" aria-labelledby="…" tabindex="0"><table>…</table></div>
+     Both axes scroll inside it; column headers stay pinned. */
+  [role="region"]:has(> table) {
+    overflow: auto;
+    max-block-size: var(--table-max-height, none);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-lg);
+    & > table { border: 0; }
+    & tr:last-child > :is(td, th) { border-block-end: 0; }
+    & thead th:first-child { border-start-start-radius: var(--radius-lg); }
+    & thead th:last-child { border-start-end-radius: var(--radius-lg); }
+  }
+
+  /* ── Site header & navigation ──
+     <header><a href="/">Name</a><nav aria-label="Main"><button popovertarget="site-menu">Menu</button><ul id="site-menu" popover>…</ul></nav></header>
+     Collapsed (menu button + popover list) by default and without script.
+     groundwork.js measures the row and adds data-wide to the header when the links fit inline. */
+  :where(body > header, header:has(> nav)) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-4);
+    min-block-size: 4rem;
+    background: var(--surface);
+    border-block-end: var(--border-width) solid var(--line);
+    & > * { flex-shrink: 0; white-space: nowrap; }
+    & > a:first-child {
+      font-weight: var(--weight-strong);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    & > nav { margin-inline-start: auto; }
+  }
+  nav ul { list-style: none; padding: 0; margin: 0; max-inline-size: none; }
+  nav li + li { margin-block-start: 0; }
+  nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-target);
+    padding-inline: var(--space-3);
+    color: var(--ink-muted);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    &:hover { color: var(--ink); background: var(--surface-sunken); }
+    /* Current page: colour + weight + a bar drawn with a border (survives forced colours) */
+    &[aria-current]:not([aria-current="false"]) {
+      color: var(--accent);
+      font-weight: var(--weight-strong);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: auto var(--space-3) 0;
+        border-block-end: var(--indicator-width) solid currentColor;
+      }
+    }
+  }
+  /* collapsed: menu button + popover list anchored under it */
+  header nav > button[popovertarget] {
+    --_bg: transparent;
+    --_border: var(--line-strong);
+    anchor-name: --gw-menu-button;
+  }
+  header nav > ul[popover] {
+    position: fixed;
+    inset: auto;
+    inset-block-start: 4.5rem;
+    inset-block-start: anchor(--gw-menu-button bottom);
+    inset-inline-end: var(--gutter);
+    inline-size: min(80dvw, 20rem);
+    max-block-size: calc(100dvh - 6rem);
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2);
+    overflow: auto;
+    color: var(--ink);
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+    & a[aria-current]:not([aria-current="false"])::after {
+      inset: var(--space-2) auto var(--space-2) 0;
+      border-block-end: 0;
+      border-inline-start: var(--indicator-width) solid currentColor;
+    }
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease);
+    transition-behavior: allow-discrete;
+    &:popover-open {
+      opacity: 1;
+      @starting-style { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 -0.25rem;
+      &:popover-open {
+        translate: 0 0;
+        @starting-style { translate: 0 -0.25rem; }
+      }
+    }
+  }
+  /* wide: the same list, inline */
+  header[data-wide] nav > button[popovertarget] { display: none; }
+  header[data-wide] nav > ul {
+    position: static;
+    display: flex;
+    gap: var(--space-1);
+    inline-size: auto;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    opacity: 1;
+    translate: none;
+  }
+  header[data-measuring] * { transition: none !important; }
+
+  /* side bar: <aside><nav aria-label="…"><ul>… */
+  aside nav {
+    & ul { display: flex; flex-direction: column; gap: var(--space-1); }
+    & a[aria-current]:not([aria-current="false"]) {
+      background: var(--accent-subtle);
+      &::after {
+        inset: var(--space-2) auto var(--space-2) 0;
+        border-block-end: 0;
+        border-inline-start: var(--indicator-width) solid currentColor;
+      }
+    }
+    & :is(h2, h3) {
+      font-size: var(--text-small);
+      font-weight: var(--weight-medium);
+      color: var(--ink-muted);
+      padding-inline: var(--space-3);
+      margin-block: var(--space-5) var(--space-2);
+      &:first-child { margin-block-start: 0; }
+    }
+  }
+
+  /* ── Card: an <article> placed in a list, grid or stack ── */
+  :where(li, [data-grid], [data-stack]) > article {
+    padding: var(--space-5);
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+  article > :is(h2, h3):first-child { font-size: var(--text-h3); }
+
+  /* ── Undefined web components: hidden briefly, then revealed even if the script never loads ── */
+  :is(gw-tabs, gw-theme-switch):not(:defined) {
+    visibility: hidden;
+    animation: gw-defined-fallback 0s 2s forwards;
+  }
+  @keyframes gw-defined-fallback { to { visibility: visible; } }
+
+  /* ── <gw-tabs> (web component; style API = the --gw-tabs-* properties) ── */
+  gw-tabs {
+    --gw-tabs-gap: var(--space-1);
+    --gw-tabs-ink: var(--ink-muted);
+    --gw-tabs-ink-selected: var(--accent);
+    --gw-tabs-indicator: var(--accent);
+    --gw-tabs-indicator-size: var(--indicator-width);
+    --gw-tabs-rule: var(--line);
+    --gw-tabs-panel-gap: var(--space-5);
+    display: block;
+    &[hidden] { display: none; }
+  }
+  gw-tabs [role="tablist"] {
+    display: flex;
+    gap: var(--gw-tabs-gap);
+    overflow-x: auto;
+    scroll-snap-type: inline proximity;
+    border-block-end: var(--border-width) solid var(--gw-tabs-rule);
+  }
+  gw-tabs [role="tab"] {
+    --_bg: transparent;
+    --_border: transparent;
+    --_ink: var(--gw-tabs-ink);
+    --_bg-hover: var(--surface-sunken);
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    &:focus-visible { outline-offset: -2px; }
+    /* Selected: colour plus an underline drawn with a border, so it survives forced colours.
+       Nothing that changes the tab's size. */
+    &[aria-selected="true"] {
+      --_ink: var(--gw-tabs-ink-selected);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        border-block-end: var(--gw-tabs-indicator-size) solid var(--gw-tabs-indicator);
+      }
+    }
+  }
+  /* Panels carry no box styles of their own (hidden="until-found" still renders a box) */
+  gw-tabs [role="tabpanel"] {
+    &:not([hidden]) { padding-block-start: var(--gw-tabs-panel-gap); }
+    &:focus-visible { outline-offset: 4px; border-radius: var(--radius-sm); }
+  }
+  gw-tabs:not(:defined) > section + section { margin-block-start: var(--space-6); }
+
+  /* ── <gw-theme-switch> (web component; style API = the --gw-switch-* properties) ── */
+  gw-theme-switch {
+    --gw-switch-track: var(--surface-sunken);
+    --gw-switch-thumb: var(--surface);
+    --gw-switch-ink: var(--ink-muted);
+    --gw-switch-ink-selected: var(--ink);
+    --gw-switch-radius: var(--radius-md);
+    display: inline-block;
+    &[hidden] { display: none; }
+  }
+  gw-theme-switch fieldset {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    margin: 0;
+    border: var(--border-width) solid var(--line);
+    border-radius: calc(var(--gw-switch-radius) + 3px);
+    background: var(--gw-switch-track);
+    max-inline-size: none;
+  }
+  gw-theme-switch legend {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  gw-theme-switch fieldset > label:has(> input[type="radio"]) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: calc(var(--size-target) - 8px);
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-label);
+    font-weight: var(--weight-medium);
+    color: var(--gw-switch-ink);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--gw-switch-radius);
+    cursor: pointer;
+    transition: background-color var(--duration-quick) var(--ease), color var(--duration-quick) var(--ease);
+  }
+  gw-theme-switch input[type="radio"] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  /* Selected: a raised thumb with a real border (not only a shadow), so it reads in forced colours */
+  gw-theme-switch fieldset > label:has(> input[type="radio"]:checked) {
+    color: var(--gw-switch-ink-selected);
+    background: var(--gw-switch-thumb);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-raised);
+  }
+  gw-theme-switch label:has(:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  gw-theme-switch small { font-size: inherit; color: inherit; }
+  gw-theme-switch svg { inline-size: 1rem; block-size: 1rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+/* ───────────────────────── utilities ───────────────────────── */
+@layer gw.utilities {
+  :where([data-visually-hidden], .visually-hidden):where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+  }
+  [data-stack] { display: flex; flex-direction: column; gap: var(--space-4); & > * + * { margin-block-start: 0; } }
+  [data-cluster] { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; & > * + * { margin-block-start: 0; } }
+  [data-grid] {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    padding: 0;
+    list-style: none;
+    & > * + * { margin-block-start: 0; }
+  }
+}
+
+/* ───────────────────────── forced colours (Windows High Contrast) ───────────────────────── */
+@media (forced-colors: active) {
+  @layer gw.components {
+    button:not([role="tab"]) { border: 1px solid ButtonText; }
+    :where([role="note"], [role="status"], [role="alert"])::before,
+    summary::before { background: CanvasText; }
+    nav a[aria-current]:not([aria-current="false"])::after,
+    gw-tabs [role="tab"][aria-selected="true"]::after { border-color: Highlight; }
+    gw-theme-switch fieldset > label:has(> input[type="radio"]:checked) { border-color: Highlight; }
+  }
+}

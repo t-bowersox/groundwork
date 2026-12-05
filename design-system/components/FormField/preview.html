@@ -1,0 +1,46 @@
+<!-- @dsCard group="Forms" height=720 -->
+<form class="demo" id="ff-form" novalidate>
+  <div>
+    <label for="ff-email">Email address</label>
+    <small id="ff-email-hint">We only use this to send receipts.</small>
+    <input id="ff-email" name="email" type="email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="ff-email-hint" data-error="ff-email-err">
+    <small id="ff-email-err" data-tone="danger">Enter an email address like name@example.com.</small>
+  </div>
+  <div>
+    <label for="ff-name">Workspace name</label>
+    <input id="ff-name" name="workspace" autocomplete="off" value="ab" minlength="3" required aria-invalid="true" aria-describedby="ff-name-err" data-error="ff-name-err">
+    <small id="ff-name-err" data-tone="danger">Use at least 3 characters.</small>
+  </div>
+  <div>
+    <label for="ff-country">Country</label>
+    <select id="ff-country" name="country" autocomplete="country" required data-error="ff-country-err">
+      <option value="">Choose a country</option>
+      <option value="CA">Canada</option>
+      <option value="MX">Mexico</option>
+      <option value="US">United States</option>
+    </select>
+    <small id="ff-country-err" data-tone="danger">Choose the country you bill from.</small>
+  </div>
+  <fieldset>
+    <legend>Plan</legend>
+    <label><input type="radio" name="plan" value="starter"> Starter</label>
+    <label><input type="radio" name="plan" value="team" checked> Team</label>
+    <label><input type="radio" name="plan" value="enterprise"> Enterprise</label>
+  </fieldset>
+  <fieldset>
+    <legend>Notifications</legend>
+    <label><input type="checkbox" name="comments" checked> Email me when someone comments</label>
+    <label><input type="checkbox" name="summary"> Weekly summary</label>
+  </fieldset>
+  <footer>
+    <button>Create workspace</button>
+    <button type="reset">Reset</button>
+  </footer>
+</form>
+<style>.demo{padding:var(--space-5)}</style>
+<script>
+document.getElementById('ff-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!this.checkValidity()) window.Groundwork.focusFirstInvalid(this);
+});
+</script>

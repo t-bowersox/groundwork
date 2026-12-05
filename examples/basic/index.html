@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/vendor/groundwork/2.0.0/color-scheme-init.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "groundwork": "/vendor/groundwork/2.0.0/index.js",
+      "groundwork/tabs": "/vendor/groundwork/2.0.0/tabs.js",
+      "groundwork/theme-switch": "/vendor/groundwork/2.0.0/theme-switch.js",
+      "groundwork/color-scheme": "/vendor/groundwork/2.0.0/color-scheme.js",
+      "groundwork/header": "/vendor/groundwork/2.0.0/header.js",
+      "groundwork/fields": "/vendor/groundwork/2.0.0/fields.js",
+      "groundwork/dialog": "/vendor/groundwork/2.0.0/dialog.js"
+    }
+  }
+  </script>
+  <link rel="modulepreload" href="/vendor/groundwork/2.0.0/tabs.js">
+  <link rel="modulepreload" href="/vendor/groundwork/2.0.0/header.js">
+  <link rel="modulepreload" href="/vendor/groundwork/2.0.0/fields.js">
+  <link rel="modulepreload" href="/vendor/groundwork/2.0.0/util.js">
+  <link rel="stylesheet" href="/vendor/groundwork/2.0.0/groundwork.css">
+  <script type="module" src="/app.js"></script>
+  <title>Settings · Ledgerline</title>
+</head>
+<body>
+  <a href="#main">Skip to content</a>
+  <header>
+    <a href="/">Ledgerline</a>
+    <nav aria-label="Main">
+      <button type="button" popovertarget="site-menu" aria-controls="site-menu">Menu</button>
+      <ul id="site-menu" popover>
+        <li><a href="/">Overview</a></li>
+        <li><a href="/invoices">Invoices</a></li>
+        <li><a href="/settings" aria-current="page">Settings</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>Settings</h1>
+    <gw-tabs label="Settings">
+      <section>
+        <h2>Profile</h2>
+        <form id="profile" action="/settings/profile" method="post" novalidate>
+          <div>
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required data-error="name-error">
+            <small id="name-error" data-tone="danger">Enter your name.</small>
+          </div>
+          <div>
+            <label for="email">Email address</label>
+            <small id="email-hint">We only use this to send receipts.</small>
+            <input id="email" name="email" type="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required aria-describedby="email-hint" data-error="email-error">
+            <small id="email-error" data-tone="danger">Enter an email address like name@example.com.</small>
+          </div>
+          <footer>
+            <button>Save profile</button>
+          </footer>
+        </form>
+      </section>
+      <section>
+        <h2>Notifications</h2>
+        <fieldset>
+          <legend>Email me about</legend>
+          <label><input type="checkbox" name="comments" checked> Comments on my invoices</label>
+          <label><input type="checkbox" name="summary"> A weekly summary</label>
+        </fieldset>
+      </section>
+    </gw-tabs>
+  </main>
+  <footer>Ledgerline is a sample app for Groundwork.</footer>
+</body>
+</html>

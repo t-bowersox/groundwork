@@ -1,0 +1,29 @@
+<!-- @dsCard group="Overlays" height=380 -->
+<div class="demo">
+  <button type="button" data-variant="danger" command="show-modal" commandfor="dlg-delete">Delete project…</button>
+  <dialog id="dlg-delete" aria-labelledby="dlg-title">
+    <h1 id="dlg-title">Delete “Q3 forecast”?</h1>
+    <p>This removes the project and its 14 files for everyone. You can’t undo this.</p>
+    <form method="dialog">
+      <footer>
+        <button value="cancel" data-variant="secondary" autofocus>Keep project</button>
+        <button value="delete" data-variant="danger">Delete project</button>
+      </footer>
+    </form>
+  </dialog>
+  <div class="static" aria-hidden="true">
+    <h1>Delete “Q3 forecast”?</h1>
+    <p>This removes the project and its 14 files for everyone. You can’t undo this.</p>
+    <footer>
+      <button type="button" tabindex="-1" data-variant="secondary">Keep project</button>
+      <button type="button" tabindex="-1" data-variant="danger">Delete project</button>
+    </footer>
+  </div>
+</div>
+<style>
+.demo{padding:var(--space-5)}
+.static{max-inline-size:32rem;margin-block-start:var(--space-5);padding:var(--space-5);background:var(--surface);border:var(--border-width) solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-overlay)}
+.static h1{font-size:var(--text-h3);font-weight:600}
+.static p{margin-block-start:var(--space-4)}
+.static footer{display:flex;gap:var(--space-3);justify-content:flex-end;margin-block-start:var(--space-5)}
+</style>

@@ -1,0 +1,28 @@
+{
+  "name": "groundwork",
+  "version": "2.0.0",
+  "description": "Groundwork: a calm, dependency-free design system for web apps. Guides coding agents to build accessible, semantic, Baseline-only UI with it, and sets up, updates and checks projects that use it.",
+  "icon": "./.claude-plugin/icon.png",
+  "author": {
+    "name": "t-bowersox",
+    "url": "https://github.com/t-bowersox"
+  },
+  "homepage": "https://github.com/t-bowersox/groundwork",
+  "repository": "https://github.com/t-bowersox/groundwork",
+  "license": "MIT",
+  "keywords": [
+    "design-system",
+    "css",
+    "accessibility",
+    "wcag",
+    "web-components",
+    "baseline",
+    "semantic-html"
+  ],
+  "dependencies": [
+    {
+      "name": "modern-web-guidance",
+      "marketplace": "googlechrome"
+    }
+  ]
+}

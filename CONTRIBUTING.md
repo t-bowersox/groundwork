@@ -1,0 +1,37 @@
+# Contributing to Groundwork
+
+Groundwork is built from the [UX standards](skills/groundwork/references/ux-standards.md). Every change must keep meeting them, and every deliberate choice goes in [decisions.md](skills/groundwork/references/decisions.md).
+
+## Where things live
+
+- **`dist/` is the source.** `groundwork.css` and the ES modules are hand-written; there is no build step.
+- **`design-system/`** holds the guide, the tokens and each component's guide and preview. `design-system/components/bundle.css` and `bundle.js` are **generated** from `dist/` by `node scripts/sync-design-system.mjs`; never edit them.
+- **`skills/groundwork/`** is what agents read. When a rule changes in the CSS, JavaScript or a component guide, update `SKILL.md` and `decisions.md` too.
+- **Tokens** are in `design-system/tokens.json` *and* in the `gw.tokens` layer of `dist/groundwork.css`. Change both together.
+
+## Before you open a pull request
+
+```sh
+node scripts/sync-design-system.mjs            # regenerate the preview files
+node scripts/check.mjs examples design-system/components
+node scripts/contrast.mjs                      # every colour pair, light and dark
+pip install -r tests/requirements.txt
+python -m playwright install --with-deps chromium firefox webkit
+python tests/run.py --screenshots              # screenshots land in tests/output/
+```
+
+CI runs the same checks on every push.
+
+## Release checklist
+
+1. **Modern Web Guidance pass.** For anything new or changed, search and read the relevant guides (`npx -y modern-web-guidance@latest search "…"`). Apply what fits the standards; record anything you decide against in `decisions.md`.
+2. **Accessibility.** New colours pass `scripts/contrast.mjs`. Check keyboard use, a screen reader, 200% zoom, 320px width, dark mode, increased contrast, forced colours and reduced motion.
+3. **Browsers.** `python tests/run.py` passes in all three engines. Build the device-check page (`node scripts/build-device-check.mjs`) and open `tests/output/device-check.html` on a real iPhone and in desktop Safari.
+4. **Changelog.** Add a `## <version>` section to `CHANGELOG.md`; list breaking changes under **Breaking** with what projects must change.
+5. **Version.** `node scripts/release.mjs <version>` sets the version in `plugin.json`, `dist/index.js`, the docs and the example, and regenerates the previews. Use a major version for anything under **Breaking**.
+6. **Tag.** Commit, then `claude plugin tag --push` (creates `groundwork--v<version>`; it checks `plugin.json` and the marketplace agree). Or `git tag groundwork--v<version> && git push --tags`.
+7. **Design system page.** Re-sync the published design system page from this repository.
+
+## Licence
+
+By contributing you agree that your contributions are licensed under the [MIT License](LICENSE).
