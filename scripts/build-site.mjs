@@ -57,6 +57,15 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 const tagOf = (version) => `groundwork--v${version}`;
 const guideUrl = (version, name) => `${repo}/blob/${tagOf(version)}/design-system/components/${name}/README.md`;
 
+/** The site's icons, for a page whose path to the site root is `home` (a relative path ending in /). */
+const iconLinks = (home) => [
+  `<link rel="icon" href="${home}favicon.svg" type="image/svg+xml">`,
+  `<link rel="icon" href="${home}favicon-32.png" type="image/png" sizes="32x32">`,
+  `<link rel="apple-touch-icon" href="${home}apple-touch-icon.png">`,
+].join('\n  ');
+/** Adds the icon links to a page written elsewhere (the example and the device check). */
+const withIcons = (html, home) => html.replace(/\n?<\/head>/i, (end) => `\n  ${iconLinks(home)}${end}`);
+
 /** A complete page that loads Groundwork from `vendor` (a relative path ending in /). */
 const page = ({ title, vendor, home, body, description = '' }) => `<!doctype html>
 <html lang="en">
@@ -65,9 +74,7 @@ const page = ({ title, vendor, home, body, description = '' }) => `<!doctype htm
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>${escape(title)}</title>${description ? `\n  <meta name="description" content="${escape(description)}">` : ''}
-  <link rel="icon" href="${home}favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="${home}favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="${home}apple-touch-icon.png">
+  ${iconLinks(home)}
   <script src="${vendor}color-scheme-init.js"></script>
   <link rel="stylesheet" href="${vendor}groundwork.css">
   <script type="module" src="${vendor}index.js"></script>
@@ -168,15 +175,15 @@ ${preview}
       .replace(/(["'])\/vendor\/groundwork\/[^/"']+\//g, '$1../vendor/')
       .replace(/(["'])\/app\.js\1/g, '$1app.js$1')
       .replace(/href="\/[^"]*"/g, 'href="#"'); // the example's own app routes don't exist here
-    await writeFile(join(base, 'example', 'index.html'), html);
+    await writeFile(join(base, 'example', 'index.html'), withIcons(html, '../../../'));
   }
 
   const template = join(dir, 'tests', 'device-check.template.html');
   if (existsSync(template)) {
     const css = await readFile(join(dir, 'dist', 'groundwork.css'), 'utf8');
     const js = await readFile(join(dir, 'design-system', 'components', 'bundle.js'), 'utf8');
-    await writeFile(join(base, 'device-check.html'),
-      (await readFile(template, 'utf8')).replace('/*GROUNDWORK_CSS*/', () => css).replace('/*GROUNDWORK_JS*/', () => js));
+    const check = (await readFile(template, 'utf8')).replace('/*GROUNDWORK_CSS*/', () => css).replace('/*GROUNDWORK_JS*/', () => js);
+    await writeFile(join(base, 'device-check.html'), withIcons(check, '../../'));
   }
 
   const links = [
