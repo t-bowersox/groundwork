@@ -37,8 +37,10 @@ CI runs the same checks on every push.
 ## Modern Web Guidance reviews
 
 The **Modern Web Guidance review** workflow runs every Monday:
-1. `scripts/mwg-snapshot.mjs` records a hash of every guide and compares it with `.github/mwg/snapshot.json`. It also runs MWG's `legacy-scan`, over `dist/` too, and fingerprints each finding.
-2. If a guide was added, changed or removed, or the scan has a finding that isn't in the snapshot, Claude reviews Groundwork against it, following `.github/mwg/review-prompt.md`. A finding that a merged review has already dealt with doesn't trigger another review.
+1. `scripts/mwg-snapshot.mjs` records a hash of every guide and compares it with `.github/mwg/snapshot.json`. It also runs MWG's `legacy-scan`, over `dist/` too, and counts each finding by guide, rule, file and line text.
+2. If a guide was added, changed or removed, or the scan has more of a finding than the snapshot records, Claude reviews Groundwork against it, following `.github/mwg/review-prompt.md`.
+   - **Already reviewed:** a finding a merged review has dealt with doesn't trigger again.
+   - **Fixed:** when a review is published, the tree is re-scanned and only findings that are still present are recorded, so a fixed finding that comes back counts as new. When findings are fixed some other way and nothing else changed, a small pull request drops them from the record, with no review and no cost.
 3. The workflow opens a `mwg-review/…` pull request. It holds any fixes, the new snapshot and a report (`.github/mwg/last-review.md`) that sorts each guide into *follows*, *gap*, *conflict* or *revisit*. The report lists what's for you to decide. Fixes are noted in the changelog under `## Unreleased`.
 
 Most weeks nothing changes and the workflow stops after the snapshot, at no cost.
@@ -56,7 +58,12 @@ Most weeks nothing changes and the workflow stops after the snapshot, at no cost
   - edit the design system, its docs and the report
   - run the MWG CLI and the static checks
 
-  Its work leaves the job as a patch. A separate job applies the patch to a fresh checkout of `main`, rejects it before running anything if it touches other paths (moves included), and only then runs the checks and opens the pull request. The pull request's CI runs the browser tests.
+  The action stores its (read-only) token in `.git/config`, so Claude may not read `.git/`. Its work leaves the job as a patch. A separate job vets the patch against a fresh checkout of `main` before applying it, and rejects it if it:
+  - touches other paths, moves included
+  - creates a symlink or submodule
+  - contains a GitHub token
+
+  Only then does it run the checks and open the pull request. The pull request's CI runs the browser tests.
 
   Treat the review like any contributor's: it can misjudge a trade-off.
 - **Only on `main`.** The workflow runs only on `main`, and the federation rule only issues Claude API tokens there.
