@@ -128,6 +128,7 @@ jobs:
         run: rm -f .github/mwg/last-review.md
 
       - name: Review with Claude
+        id: claude
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
@@ -150,6 +151,16 @@ jobs:
             --permission-mode default
             --allowedTools "Read,Glob,Grep,Edit(dist/**),Edit(design-system/**),Edit(skills/**),Edit(examples/**),Edit(README.md),Edit(CHANGELOG.md),Edit(.github/mwg/last-review.md),Write(dist/**),Write(design-system/**),Write(skills/**),Write(examples/**),Write(README.md),Write(CHANGELOG.md),Write(.github/mwg/last-review.md),Bash(npx -y modern-web-guidance@latest search:*),Bash(npx -y modern-web-guidance@latest retrieve:*),Bash(npx -y modern-web-guidance@latest list:*),Bash(node scripts/sync-design-system.mjs:*),Bash(node scripts/check.mjs:*),Bash(node scripts/contrast.mjs:*),Bash(git diff:*),Bash(git status:*)"
             --disallowedTools "Read(./.git/**),Edit(./.git/**),Write(./.git/**)"
+
+      - name: Show why the review failed
+        # The action hides Claude's output unless show_full_output is on, which would publish
+        # everything the agent read. Print only the error text from the run's result.
+        if: failure() && steps.claude.outputs.execution_file != ''
+        env:
+          LOG: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          jq -r '.[] | select(.type == "result") | "Result: \(.subtype), \(.num_turns) turn(s), $\(.total_cost_usd)\n\(.result // "(no message)")"' "$LOG"
+          jq -r '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "text") | .text] | last // empty | "Last message: \(.)"' "$LOG"
 
       - name: Save the result as a patch
         run: |
