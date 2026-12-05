@@ -136,9 +136,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/oidc" "$RUNNER_TEMP/empty"
           # A fresh GitHub OIDC token for each request: they live about five minutes.
           fresh_token() {
-            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
-            echo "::add-mask::$(cat "$ANTHROPIC_IDENTITY_TOKEN_FILE")"
+            local token
+            token=$(curl -sSf --connect-timeout 10 --max-time 30 \
+                      -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                      "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+                    | jq -er '.value | select(type == "string" and length > 0)') || return 1
+            echo "::add-mask::$token"
+            printf '%s' "$token" > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
           }
           redact() {
             sed -E -e 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' \
@@ -146,7 +150,7 @@ jobs:
                    -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' | head -c 2000
           }
 
-          fresh_token
+          fresh_token || { echo "::error::Could not get a GitHub OIDC token."; exit 1; }
           api=$(python - <<'EOF' 2>&1 | redact
           import os, anthropic
           try:
@@ -162,7 +166,7 @@ jobs:
           EOF
           )
 
-          fresh_token
+          fresh_token || { echo "::error::Could not get a GitHub OIDC token."; exit 1; }
           cd "$RUNNER_TEMP/empty"
           raw=$(claude -p "Reply with the single word OK." --model "$MODEL" --max-turns 1 \
                   --permission-mode default --output-format json 2>&1)
@@ -210,52 +214,106 @@ jobs:
         # So publishing fails if this run writes none, instead of reusing the last one.
         run: rm -f .github/mwg/last-review.md
 
-      - name: Review with Claude
-        id: claude
-        uses: anthropics/claude-code-action@v1
-        with:
-          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
-          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
-          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
-          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
-          github_token: ${{ github.token }} # read-only in this job
-          prompt: |
-            Follow the instructions in .github/mwg/review-prompt.md.
-            Full review: ${{ inputs.full || false }}.
-            Today: ${{ needs.check.outputs.summary }}
-          # "default" denies anything the allow list doesn't cover (the action's default, auto
-          # mode, lets a safety review approve other calls). Edits are limited to the paths a
-          # review may change; publish enforces the same list. The action writes its GitHub
-          # token into .git/config and caches the Claude API token in the runner's temp folder,
-          # so reading either is denied (and publish rejects a patch that contains a token).
-          claude_args: >-
-            --model ${{ inputs.model || 'claude-sonnet-5-5' }}
-            --max-turns 120
-            --permission-mode default
-            --allowedTools "Read,Glob,Grep,Edit(dist/**),Edit(design-system/**),Edit(skills/**),Edit(examples/**),Edit(README.md),Edit(CHANGELOG.md),Edit(.github/mwg/last-review.md),Write(dist/**),Write(design-system/**),Write(skills/**),Write(examples/**),Write(README.md),Write(CHANGELOG.md),Write(.github/mwg/last-review.md),Bash(npx -y modern-web-guidance@latest search:*),Bash(npx -y modern-web-guidance@latest retrieve:*),Bash(npx -y modern-web-guidance@latest list:*),Bash(node scripts/sync-design-system.mjs:*),Bash(node scripts/check.mjs:*),Bash(node scripts/contrast.mjs:*),Bash(git diff:*),Bash(git status:*)"
-            --disallowedTools "Read(./.git/**),Edit(./.git/**),Write(./.git/**),Read(//home/runner/work/_temp/**)"
-
-      - name: Show why the review failed
-        # The action hides Claude's output unless show_full_output is on, which would publish
-        # everything the agent read. Print only the run's own error record (never Claude's
-        # messages, which could quote files), with anything token-shaped redacted, and with
-        # workflow commands suspended so the text can't act as ::add-mask::, ::error:: and so on.
-        if: failure() && steps.claude.outputs.execution_file != ''
-        env:
-          LOG: ${{ steps.claude.outputs.execution_file }}
+      - name: Install Claude Code
         run: |
+          npm install --global --silent @anthropic-ai/claude-code@2.1.337
+          claude --version
+
+      - name: Review with Claude
+        # Claude Code runs directly (claude -p), not through claude-code-action: the billing probe
+        # showed the Max plan's API credits pay for claude -p but not for the action's requests.
+        #
+        # Sign-in is workload identity federation: Claude Code exchanges the GitHub OIDC token in
+        # ANTHROPIC_IDENTITY_TOKEN_FILE for a short-lived Claude API token. GitHub's tokens last
+        # about five minutes and a review runs longer, so a background loop rewrites the file every
+        # two minutes. Claude itself gets neither the means to request tokens nor read access to
+        # the runner's temp folder where the file lives.
+        #
+        # "default" permission mode denies anything the allow list doesn't cover. Edits are limited
+        # to the paths a review may change; publish enforces the same list. Shell commands are
+        # exact (no arguments to add) or the MWG CLI, which takes guide ids and queries, not paths:
+        # a rule like Bash(git diff:*) would allow `git diff --no-index` on any file, the token
+        # file included. Claude reads and compares files with its Read, Glob and Grep tools.
+        env:
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          MODEL: ${{ inputs.model || 'claude-sonnet-5-5' }}
+          FULL: ${{ inputs.full || false }}
+          SUMMARY: ${{ needs.check.outputs.summary }}
+        run: |
+          set -euo pipefail
+          [ -z "${ANTHROPIC_WORKSPACE_ID:-}" ] && unset ANTHROPIC_WORKSPACE_ID
+          unset ANTHROPIC_API_KEY
+          export ANTHROPIC_IDENTITY_TOKEN_FILE="$RUNNER_TEMP/oidc/token"
+          mkdir -p "$RUNNER_TEMP/oidc"
+          # Replaces the token file only with a non-empty token. It checks each failure itself, as
+          # errexit doesn't apply inside a function called from an || list, and it times out so
+          # a stalled request can't hold the step open.
+          fresh_token() {
+            local token
+            token=$(curl -sSf --connect-timeout 10 --max-time 30 \
+                      -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                      "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
+                    | jq -er '.value | select(type == "string" and length > 0)') || return 1
+            echo "::add-mask::$token"
+            printf '%s' "$token" > "$ANTHROPIC_IDENTITY_TOKEN_FILE.next" || return 1
+            mv "$ANTHROPIC_IDENTITY_TOKEN_FILE.next" "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+          }
+          fresh_token || { echo "::error::Could not get a GitHub OIDC token."; exit 1; }
+          # sleep's output goes to /dev/null so that, once the loop is stopped, a leftover sleep
+          # doesn't hold the step's output open.
+          ( while sleep 120 > /dev/null 2>&1; do
+              fresh_token || echo "::warning::Could not refresh the OIDC token; keeping the previous one."
+            done ) &
+          refresher=$!
+          stop_refresher() { kill "$refresher" 2>/dev/null || true; wait "$refresher" 2>/dev/null || true; }
+          trap stop_refresher EXIT
+
+          prompt="Follow the instructions in .github/mwg/review-prompt.md.
+          Full review: $FULL.
+          Today: $SUMMARY"
+
+          # Only the final result is kept, in a file: streaming output would publish everything
+          # Claude reads in the public log.
+          status=0
+          env -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
+            claude -p "$prompt" \
+              --model "$MODEL" \
+              --max-turns 120 \
+              --permission-mode default \
+              --output-format json \
+              --allowedTools "Read,Glob,Grep,Edit(dist/**),Edit(design-system/**),Edit(skills/**),Edit(examples/**),Edit(README.md),Edit(CHANGELOG.md),Edit(.github/mwg/last-review.md),Write(dist/**),Write(design-system/**),Write(skills/**),Write(examples/**),Write(README.md),Write(CHANGELOG.md),Write(.github/mwg/last-review.md),Bash(npx -y modern-web-guidance@latest search:*),Bash(npx -y modern-web-guidance@latest retrieve:*),Bash(npx -y modern-web-guidance@latest list:*),Bash(node scripts/sync-design-system.mjs),Bash(node scripts/check.mjs examples design-system/components),Bash(node scripts/contrast.mjs)" \
+              --disallowedTools "Read(./.git/**),Edit(./.git/**),Write(./.git/**),Read(//home/runner/work/_temp/**)" \
+              > "$RUNNER_TEMP/claude-result.json" 2> "$RUNNER_TEMP/claude-stderr.txt" || status=$?
+
+          # Stop refreshing first: a refresh while workflow commands are suspended below would
+          # print its ::add-mask:: line as plain text, publishing the new token.
+          stop_refresher
+
+          # Report the run's metadata only; on failure, its error text, redacted, with workflow
+          # commands suspended so the text can't act as ::add-mask::, ::error:: and so on.
           stop=$(openssl rand -hex 16)
           echo "::stop-commands::$stop"
-          trap 'echo "::$stop::"' EXIT
-          jq -r '.[] | select(.type == "result")
-            | "Result: \(.subtype), is_error \(.is_error), \(.num_turns) turn(s), $\(.total_cost_usd)",
-              ([.result, (.errors // [] | map(tostring) | join("\n"))] | map(select(. != null and . != "")) | join("\n") | if . == "" then "(no error text)" else . end)' "$LOG" \
-            | sed -E \
-                -e 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' \
-                -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
-                -e 's/(gh[opsur]_|github_pat_)[A-Za-z0-9_]+/[redacted]/g' \
-                -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' \
+          if jq -e . "$RUNNER_TEMP/claude-result.json" > /dev/null 2>&1; then
+            jq -r '"Result: \(.subtype), is_error \(.is_error), \(.num_turns) turn(s), $\(.total_cost_usd), \((.duration_ms // 0) / 1000 | floor)s",
+              (if .is_error then ([.result, (.errors // [] | map(tostring) | join("\n"))] | map(select(. != null and . != "")) | join("\n") | if . == "" then "(no error text)" else . end) else empty end)' \
+              "$RUNNER_TEMP/claude-result.json"
+          else
+            echo "Claude Code exited with status $status and no JSON result:"
+            cat "$RUNNER_TEMP/claude-stderr.txt"
+          fi 2>&1 | sed -E \
+              -e 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' \
+              -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
+              -e 's/(gh[opsur]_|github_pat_)[A-Za-z0-9_]+/[redacted]/g' \
+              -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' \
             | head -c 4000
+          echo "::$stop::"
+          if [ "$status" != "0" ] || [ "$(jq -r 'if .is_error == false then "ok" else "failed" end' "$RUNNER_TEMP/claude-result.json" 2>/dev/null || echo failed)" != "ok" ]; then
+            echo "::error::The Claude review did not complete."
+            exit 1
+          fi
 
       - name: Save the result as a patch
         run: |
@@ -317,9 +375,10 @@ jobs:
             git apply --summary "$PATCH" | grep -E '120000|160000'
             exit 1
           fi
-          # 3. Credentials: refuse a patch that carries a GitHub token.
-          if grep -Eq 'gh[opsur]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|x-access-token:' "$PATCH"; then
-            echo "::error::The review's changes contain what looks like a GitHub token."
+          # 3. Credentials: refuse a patch that carries a GitHub token, a JWT (such as a GitHub OIDC
+          #    token) or a Claude API key.
+          if grep -Eq 'gh[opsur]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|x-access-token:|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|sk-ant-[A-Za-z0-9_-]{20,}' "$PATCH"; then
+            echo "::error::The review's changes contain what looks like a token or key."
             exit 1
           fi
           git apply --index "$PATCH"
