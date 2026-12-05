@@ -117,8 +117,14 @@ def run(browsers, screenshots):
             pg.wait_for_timeout(300)
             check(engine, 'Esc closes the menu', not pg.evaluate("document.querySelector('#nav-demo').matches(':popover-open')"))
             pg.set_viewport_size({'width': 1000, 'height': 700})
-            pg.wait_for_timeout(400)
-            check(engine, 'nav goes inline at 1000px', pg.evaluate("document.querySelector('header').hasAttribute('data-wide')"))
+            # ResizeObserver timing varies by machine: wait for the change rather than a fixed delay.
+            try:
+                pg.wait_for_function("document.querySelector('header').hasAttribute('data-wide')", timeout=3000)
+                wide = True
+            except Exception:
+                wide = False
+            sizes = pg.evaluate("(() => { const h = document.querySelector('header'); return `header ${h.clientWidth}px, content ${h.scrollWidth}px, links ${[...h.querySelectorAll('nav li')].map(li => Math.round(li.getBoundingClientRect().width)).join('+')}`; })()")
+            check(engine, 'nav goes inline at 1000px', wide, sizes)
             pg.context.close()
 
             # Tabs
