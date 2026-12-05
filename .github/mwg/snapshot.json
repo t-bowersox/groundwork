@@ -1,0 +1,857 @@
+{
+  "cli": "1.0.3",
+  "guides": {
+    "2d-panning": {
+      "description": "1eeb82a75a9d058d",
+      "content": null
+    },
+    "accessibility": {
+      "description": "f8f3ff22b664f03a",
+      "content": "a681b23f029bd577"
+    },
+    "accessible-error-announcement": {
+      "description": "35cd817ce3615837",
+      "content": "e283777e5bc89846"
+    },
+    "accessible-generated-content": {
+      "description": "e1e3e88cb4adf1fc",
+      "content": "d1c19a403a24f246"
+    },
+    "accessible-web-components": {
+      "description": "61aec03bdc96f27f",
+      "content": "e052c49f87178470"
+    },
+    "accordion": {
+      "description": "b48a4bb009eec984",
+      "content": "0b82f129eb66dba3"
+    },
+    "adapt-scrollbar-to-contrast-preferences": {
+      "description": "c2d25ae2bdab31a2",
+      "content": "9917e75d46d79517"
+    },
+    "agentic-forms": {
+      "description": "f495a9fe1b381298",
+      "content": null
+    },
+    "agentic-javascript-tools": {
+      "description": "6d0226e43ba1ede1",
+      "content": null
+    },
+    "anchor-positioning-tab-underline": {
+      "description": "7c8b0a16e631aaa3",
+      "content": "c61d6de7a729daa8"
+    },
+    "animate-element-entry-exit": {
+      "description": "8361be6ea640a170",
+      "content": "e37ea12947c108a3"
+    },
+    "animate-to-from-top-layer": {
+      "description": "08e65274b87c0296",
+      "content": "2a30a7dce5ba1880"
+    },
+    "animate-to-intrinsic-sizes": {
+      "description": "9ac26bc858697647",
+      "content": "a57310afe31607c7"
+    },
+    "animated-select-picker": {
+      "description": "bf0b81de05e8a806",
+      "content": "d8d9609610405539"
+    },
+    "app-menus": {
+      "description": "b72975a937884fe4",
+      "content": "a5da164e86433e0b"
+    },
+    "apply-webgl-shaders": {
+      "description": "afdb4390b151c7ba",
+      "content": null
+    },
+    "atrule-support-conditionals": {
+      "description": "4de7ddefb8f10cdb",
+      "content": "756e1d5e1fca45bb"
+    },
+    "autofill-address-form": {
+      "description": "5a70b6f3f3fd9152",
+      "content": "81474a168779c16f"
+    },
+    "autofill-highlight-inputs": {
+      "description": "58b266d806eea5a9",
+      "content": "f70eaf49de551b53"
+    },
+    "autofill-payment-form": {
+      "description": "1dc60a3c0ba10d01",
+      "content": "193d4757bd763d4b"
+    },
+    "autofill-sign-in-form": {
+      "description": "467ebc11876e1319",
+      "content": "a0b1625045c5a0d1"
+    },
+    "autofill-sign-up-form": {
+      "description": "f2c8ce4c6e597071",
+      "content": "456ffab2577aceb8"
+    },
+    "batch-analytics-events": {
+      "description": "abaa214273c70fc8",
+      "content": "4f6836a6516baf10"
+    },
+    "brand-consistent-forms": {
+      "description": "3c7f87a6a0190514",
+      "content": "2d06a2c40d2a57e0"
+    },
+    "branded-select-styling": {
+      "description": "b6f40bebeae98706",
+      "content": "4680b3a43830aafb"
+    },
+    "breadcrumbs": {
+      "description": "8270bd3ed265bd6c",
+      "content": "8ce345afb91aff06"
+    },
+    "break-up-long-tasks": {
+      "description": "de0577b035696af9",
+      "content": "d8261c6a40dd3bda"
+    },
+    "browser-ui-theming": {
+      "description": "b655ccce5694ee77",
+      "content": "0e7f6ead07ee631b"
+    },
+    "calculate-event-differentials": {
+      "description": "7530ab862390143a",
+      "content": "70da0d06e42c5877"
+    },
+    "calculate-total-foreground-time": {
+      "description": "90de60595dc59729",
+      "content": "f2f5c5395bad3538"
+    },
+    "calculate-with-intrinsic-sizes": {
+      "description": "c2084fe552a1c6dc",
+      "content": "b2911bd062a48f61"
+    },
+    "capture-location-agnostic-data": {
+      "description": "2d0ed9d12229b9ea",
+      "content": "c70cb8ca8fa5f6f0"
+    },
+    "card": {
+      "description": "dad48085e59e18b2",
+      "content": "7795f782460a144a"
+    },
+    "carousel": {
+      "description": "5715c97a27427ae3",
+      "content": "b3b9b95bca381e76"
+    },
+    "carousel-slide-effects": {
+      "description": "d9a76f5adcc43d01",
+      "content": "0a93692671e0e5f7"
+    },
+    "carousel-snap-highlights": {
+      "description": "6a0b3d0d3c2293b9",
+      "content": "dd0092588cf3674b"
+    },
+    "checkbox": {
+      "description": "7357fc518fe30869",
+      "content": "260f4ad0a7968fad"
+    },
+    "child-state-based-styling": {
+      "description": "12f7fd12473e5f24",
+      "content": "614f01679054e18b"
+    },
+    "client-side-encryption": {
+      "description": "8d53e485e4fa6137",
+      "content": null
+    },
+    "color": {
+      "description": "cfc492755491c34b",
+      "content": "d7e684f5834cc38a"
+    },
+    "complex-shapes": {
+      "description": "7a48c48455ae6de7",
+      "content": "f494b470b6fb63bb"
+    },
+    "component-specific-light-dark-theme": {
+      "description": "da2c82f0204f002e",
+      "content": "0f17fb65e43318c4"
+    },
+    "conditional-async-dependencies": {
+      "description": "5f892533d61016b1",
+      "content": "be862856bb392cc4"
+    },
+    "consistent-cross-document-transitions": {
+      "description": "92bc304678425ed2",
+      "content": "e53acc40e528215c"
+    },
+    "content-based-styling": {
+      "description": "42048e32c44308bb",
+      "content": "f20d90fa17d7f6a0"
+    },
+    "content-first-noise-reduction": {
+      "description": "8dd8cfc0416a238e",
+      "content": "1269ff507da1cc99"
+    },
+    "context-menu": {
+      "description": "3fa96ec81332219f",
+      "content": "75365cc0de9e8b97"
+    },
+    "contrast-color": {
+      "description": "f436fbe812ea4cbc",
+      "content": "ae78116e7bf6760e"
+    },
+    "coordinate-global-events": {
+      "description": "6cba5bc7765a33fd",
+      "content": "9cd071b748235939"
+    },
+    "copy-button": {
+      "description": "dba8656e0a092a2d",
+      "content": "3c8fb1cb69edbeeb"
+    },
+    "cpp-on-the-web": {
+      "description": "ae66ae8bb2d1b3a4",
+      "content": "ef3005e36f6d3601"
+    },
+    "cross-document-transitions": {
+      "description": "fb853665445e027f",
+      "content": "139ebe0cdf973436"
+    },
+    "css": {
+      "description": "e280d18dea046402",
+      "content": "062771ea9339c371"
+    },
+    "css-layout": {
+      "description": "aa4b18ff8057eb19",
+      "content": "79133e21043e0f88"
+    },
+    "custom-button-actions": {
+      "description": "9bbac4c75377d7f9",
+      "content": "20361fa8e639b792"
+    },
+    "custom-elements": {
+      "description": "3bf2b628332faeb7",
+      "content": "a50370f64427f764"
+    },
+    "custom-ml-model-inference": {
+      "description": "3ff038d10817ab4f",
+      "content": "5e6bf3e40d81e587"
+    },
+    "custom-select-picker-layouts": {
+      "description": "c6a4d03c67395754",
+      "content": "23f2af7234c560ab"
+    },
+    "custom-text-decorations": {
+      "description": "066cb3cf69fb6e04",
+      "content": null
+    },
+    "customize-scrollbar-color-and-thickness": {
+      "description": "d51bdc9d87d6c408",
+      "content": "d5deaf8a69244f74"
+    },
+    "dark-mode": {
+      "description": "bcbdedaf218c6376",
+      "content": "8715b03c8838db19"
+    },
+    "dark-mode-toggle": {
+      "description": "9eebefcc2b571f46",
+      "content": "daee3a10d4709917"
+    },
+    "data-parallel-computation": {
+      "description": "431088b602931304",
+      "content": "50bc691827903475"
+    },
+    "declarative-dialog-popover-control": {
+      "description": "f1456f4b289dc1e3",
+      "content": "e8afca292ea6bd71"
+    },
+    "defer-rendering-heavy-content": {
+      "description": "5b971fa68ea1b15c",
+      "content": "751bbd612e7e22fc"
+    },
+    "defer-work-until-scroll-ends": {
+      "description": "9de7e2d92e514039",
+      "content": "b868c51b8f94dd21"
+    },
+    "deliver-optimized-decorative-images": {
+      "description": "aa31e5864aaaa4e9",
+      "content": "a76497d74045dff9"
+    },
+    "deprioritize-background-fetches": {
+      "description": "ede50b3446790f61",
+      "content": "f333fc4c3569be21"
+    },
+    "design-token-reactivity": {
+      "description": "9278b1d4f593cf10",
+      "content": "7fcef5ea5d993faf"
+    },
+    "detect-initial-visibility-state": {
+      "description": "ce4f7914a98b99a7",
+      "content": "6cbe096f085dc4da"
+    },
+    "dialog": {
+      "description": "abc9cc3be051e68f",
+      "content": "e7d5982c4ec4cde7"
+    },
+    "digital-signatures": {
+      "description": "f01a9fa47fa196ff",
+      "content": null
+    },
+    "directional-navigation-transitions": {
+      "description": "03a54cff2adc6836",
+      "content": "94226ae95793db85"
+    },
+    "drag": {
+      "description": "e4e23ebface3f172",
+      "content": "6db33ec6173ced8d"
+    },
+    "drag-and-drop": {
+      "description": "a6ffd16a4ec85da4",
+      "content": "d9364cc8f61890e9"
+    },
+    "dynamic-sibling-animations": {
+      "description": "d09cb96cf5fb629c",
+      "content": "7f45f7dde96106e9"
+    },
+    "dynamic-sibling-styling": {
+      "description": "4f4a84f9794a9a85",
+      "content": "4a74837c7ed3cde1"
+    },
+    "dynamic-sort": {
+      "description": "e33bcbc3411247f0",
+      "content": "128d7442cdd8f4ca"
+    },
+    "efficient-background-processing": {
+      "description": "0ea1b90e0ce8c7fe",
+      "content": "c065710976e73364"
+    },
+    "equal-width-text-lines": {
+      "description": "e9fe35d5e1e86efc",
+      "content": "7172b05a1c47703b"
+    },
+    "export-html-media-from-canvas": {
+      "description": "709923e8f7682857",
+      "content": null
+    },
+    "expose-canvas-content-to-browser-features": {
+      "description": "50cec7f3d684babd",
+      "content": null
+    },
+    "faster-spa-view-transitions": {
+      "description": "6c5e6c7513d13c56",
+      "content": "926dd59bc88b0a8b"
+    },
+    "flicker-free-client-side-ab-testing": {
+      "description": "708cfc2778093d92",
+      "content": "1e489bb985a65491"
+    },
+    "fluid-scaling": {
+      "description": "d090b72a9a3564d5",
+      "content": "e95a55a707405b33"
+    },
+    "form-associated-custom-elements": {
+      "description": "f955a3aa73033f95",
+      "content": "d55a2d4071544a68"
+    },
+    "form-factor-adaptation": {
+      "description": "55f118269b0945b7",
+      "content": "a94d3be465b4cdd6"
+    },
+    "form-fields-automatically-fit-contents": {
+      "description": "60ac3589fed1e5cd",
+      "content": "34f5d124e79b3c43"
+    },
+    "forms": {
+      "description": "f3a845e445ccda25",
+      "content": "b1ccbefe4d72b0e0"
+    },
+    "full-session-analytics": {
+      "description": "44290c3ba822a33c",
+      "content": "c0fb3fc8be3c4f97"
+    },
+    "group-element-transitions": {
+      "description": "66e2bf2c5806afad",
+      "content": "1288efaa742248dd"
+    },
+    "highlight-text-ranges": {
+      "description": "8d3f9f28c18621b3",
+      "content": "9b98239ae2d01d33"
+    },
+    "hovercard": {
+      "description": "fc13b46175514dc7",
+      "content": "fff05cc071bd17da"
+    },
+    "html": {
+      "description": "b5569cd0890a5bf1",
+      "content": "ae62e2da6d56419c"
+    },
+    "icons": {
+      "description": "179cc9e6b32c9225",
+      "content": "d613c59c53f53258"
+    },
+    "identify-heavy-scripts": {
+      "description": "dd71ea2fe4d4584b",
+      "content": "722c129e4be2415b"
+    },
+    "identify-inp-causes": {
+      "description": "05fce95e71af3ec8",
+      "content": "d9b2f98a34ea80e5"
+    },
+    "ime-safe-enter-submit": {
+      "description": "08da93725859c8f1",
+      "content": "bda9a39a74ad3f61"
+    },
+    "improve-next-page-load-performance": {
+      "description": "2bcf8396757f41cf",
+      "content": "e16a2ce6b667acb3"
+    },
+    "improve-text-layout-and-legibility": {
+      "description": "1ebb2cdafb3fb1e8",
+      "content": "dbcab13d1498b779"
+    },
+    "individual-transform-properties": {
+      "description": "5081c85faf4e2291",
+      "content": "04e7cd2bf39b1675"
+    },
+    "install-web-app": {
+      "description": "154f09ac7c55e352",
+      "content": "b9045822a9ba5b62"
+    },
+    "interaction-paint-timing": {
+      "description": "c9c4ab25f0f8abfa",
+      "content": "8a3b2317ce9276f3"
+    },
+    "interactions-in-complex-layouts": {
+      "description": "8ac996e264fbbfd7",
+      "content": "8d6db1ada0c09777"
+    },
+    "interactive-content-in-3d-scenes": {
+      "description": "ca32a67bbcdbccdf",
+      "content": null
+    },
+    "interactive-content-reveal": {
+      "description": "a7c69c0210cbb8d8",
+      "content": "55a7c5277876c483"
+    },
+    "interest-triggered-action-previews": {
+      "description": "db99d6a0ebe54e6d",
+      "content": "ab16aa5f77cdd9f3"
+    },
+    "interest-triggered-tooltips": {
+      "description": "12b82ba38467cae4",
+      "content": "00d6740a6bf94463"
+    },
+    "js": {
+      "description": "d4772cde6c080c8f",
+      "content": "6f4bc26f88fcfbce"
+    },
+    "language-detection": {
+      "description": "f763365a30d225e2",
+      "content": null
+    },
+    "language-model": {
+      "description": "02f6741b2abf3fea",
+      "content": null
+    },
+    "large-scene-rendering": {
+      "description": "6b01ac73ea57c181",
+      "content": "3ba18ae0d4cf597e"
+    },
+    "lazy-load-video-and-audio": {
+      "description": "70c0640299e55715",
+      "content": "cfabdcd0c507b842"
+    },
+    "light-dismiss-a-dialog": {
+      "description": "8fe4bba5d58e13d2",
+      "content": "0947b32109f5b1a9"
+    },
+    "local-network-access": {
+      "description": "9dde51d8587d1d86",
+      "content": "913e510a5bed9297"
+    },
+    "menu": {
+      "description": "2c2d5ec73476da65",
+      "content": "781a8c0c250fc6c9"
+    },
+    "migrate-web-app-origin": {
+      "description": "62b8579cacc81220",
+      "content": "5b030546e3084d5c"
+    },
+    "motion": {
+      "description": "543221bc8201fff9",
+      "content": "a2abd09d4f703342"
+    },
+    "move-dom-element-without-losing-state": {
+      "description": "fa91a4f43ba7c788",
+      "content": "acde5ba575ca94b4"
+    },
+    "natural-interactions": {
+      "description": "ee4451ec145da5a4",
+      "content": "3706c2330e78b2f0"
+    },
+    "navbar": {
+      "description": "c769305d74f2697d",
+      "content": "79cb9e27d475a99e"
+    },
+    "navigation-drawer": {
+      "description": "aa8fb5de6f977581",
+      "content": "600efeda950df540"
+    },
+    "optimize-image-priority": {
+      "description": "5ca6e9f064022ec9",
+      "content": "a0caa011fc51a1f1"
+    },
+    "optimize-preload-priority": {
+      "description": "bf395470a43500d4",
+      "content": "1db4dd519fedae52"
+    },
+    "optimize-script-priority": {
+      "description": "16794adc2048c848",
+      "content": "aa855fbc2304ec20"
+    },
+    "out-of-order-html-streaming": {
+      "description": "c67c5d580f1fd227",
+      "content": null
+    },
+    "overflow-clipping-control": {
+      "description": "e79ad105a77763a9",
+      "content": "db3cb3c57960e7ce"
+    },
+    "parallax-scroll-effects": {
+      "description": "07dd428333bdf7ba",
+      "content": "ce7a27756b857edc"
+    },
+    "passkey-authentication": {
+      "description": "f72d516c0885d708",
+      "content": "5fadbbf44a1dd997"
+    },
+    "passkey-conditional-create": {
+      "description": "564a5f19004d50aa",
+      "content": "3d3c60bd93aad06c"
+    },
+    "passkey-management": {
+      "description": "1a4717e52ba7e4bb",
+      "content": "e197ce6af05a486e"
+    },
+    "passkey-reauthentication": {
+      "description": "ff12caa3c24e9839",
+      "content": "51177a0a6ebb80ec"
+    },
+    "passkey-registration": {
+      "description": "b628ccd3afcc0812",
+      "content": "51ed178b3808fe66"
+    },
+    "passkeys": {
+      "description": "db4e5b8bc28cd25c",
+      "content": "a1d2f8cc993b0942"
+    },
+    "performance": {
+      "description": "7865af25e4b9d59a",
+      "content": "26721a27fb2b368e"
+    },
+    "persistent-app-tours": {
+      "description": "e6024160acd57f86",
+      "content": "3e9aabe1fb4c0173"
+    },
+    "persistent-toast-notifications": {
+      "description": "8bd4c0ae7b78ea77",
+      "content": "0ed2328ca5b1d45a"
+    },
+    "persistent-top-layer-ui": {
+      "description": "af42a7215f9edf9b",
+      "content": "bb1610227b1098fc"
+    },
+    "physics-based-easing": {
+      "description": "e673d3b41420e037",
+      "content": "b35ac66d66b6f48f"
+    },
+    "platform-controls-dismiss-dialog": {
+      "description": "caa8be4881d70608",
+      "content": "7562a746db5c6c7c"
+    },
+    "position-aware-tooltips": {
+      "description": "9d7cb6274cb9bf81",
+      "content": "a381cfebf675c0ba"
+    },
+    "precise-text-alignment": {
+      "description": "74e40d11bebecb67",
+      "content": "6a1b3274965e51d6"
+    },
+    "prerendering-custom-elements": {
+      "description": "74bbc5646eebc633",
+      "content": "5b336ae620b20c4e"
+    },
+    "prevent-page-scroll-under-modal-dialog": {
+      "description": "9100f6e9e7ae5879",
+      "content": "33ef136d35c34a4f"
+    },
+    "privacy": {
+      "description": "4d5a2af4925cb3d9",
+      "content": "ec6518fca78b6a39"
+    },
+    "progress": {
+      "description": "0bc429b8276c9c0c",
+      "content": "df876b1b3f7da2d9"
+    },
+    "progress-ring": {
+      "description": "2876e5ab167ecff5",
+      "content": "74024b26be275efd"
+    },
+    "pull-to-reveal": {
+      "description": "5f6105eb72a35504",
+      "content": "c801778450cac9b2"
+    },
+    "quick-sign-ins": {
+      "description": "758a5a83cfdb5d17",
+      "content": "eb3e6f63ca072a4c"
+    },
+    "reduce-style-repetition": {
+      "description": "283435cbbfb3dd13",
+      "content": "89e6d2f70a0ebf9a"
+    },
+    "required-field-feedback": {
+      "description": "04255b35d0a255ec",
+      "content": "7287bcbe3c1ce71c"
+    },
+    "resolution-optimized-pseudo-elements": {
+      "description": "cecccaa9c85e0c91",
+      "content": "05375d370b54f814"
+    },
+    "respect-os-text-scale": {
+      "description": "877c680050ebb1f8",
+      "content": "8a0a8ecf57cce6a8"
+    },
+    "responsive-design": {
+      "description": "0a93cced689b367d",
+      "content": "64bff56c1ea63d7f"
+    },
+    "responsive-table": {
+      "description": "78b4877caf85f323",
+      "content": "f1d957d723ffb532"
+    },
+    "restrict-outbound-connections": {
+      "description": "dd8c1839fef03682",
+      "content": null
+    },
+    "rich-media-picker": {
+      "description": "9840197c7c5ae74a",
+      "content": "507c5aa6800ad657"
+    },
+    "same-document-transitions": {
+      "description": "0a394c31e5f51e0a",
+      "content": "d58f31dbe56875a5"
+    },
+    "sanitize-untrusted-html": {
+      "description": "5033f8141b43c831",
+      "content": "b7e859cbcc145785"
+    },
+    "schedule-tasks-by-priority": {
+      "description": "f7b0e95476de7e38",
+      "content": "e261d6b7c3b09ae1"
+    },
+    "scoped-component-transitions": {
+      "description": "51359cdd090f3c2e",
+      "content": "44352258d7b5e085"
+    },
+    "scroll-completion-effects": {
+      "description": "8b527c81109e4ad2",
+      "content": "4934d0084da5d15b"
+    },
+    "scroll-entry-exit-effects": {
+      "description": "c54a90e989d5d9e3",
+      "content": "8d661600780dbdeb"
+    },
+    "scroll-position-aware-elements": {
+      "description": "2b4dc15b4a4a6ad1",
+      "content": "1b6134b8a9780578"
+    },
+    "scroll-progress-indicator": {
+      "description": "4da4dfe2c89c86e3",
+      "content": "b1282f783bea6a2f"
+    },
+    "scroll-snap-realtime-feedback": {
+      "description": "fd81e297b16614c8",
+      "content": "8f73828d38765ca3"
+    },
+    "scroll-snap-state-sync": {
+      "description": "a4cff519068daa91",
+      "content": "56e9eb5e0eb3919a"
+    },
+    "scroll-target-on-load": {
+      "description": "ad8f20a70b5343a0",
+      "content": "f759e27dfb50dd8f"
+    },
+    "scrollability-affordance-hints": {
+      "description": "b23dcd8649d45571",
+      "content": "6379c66986473f4e"
+    },
+    "scrollspy": {
+      "description": "f8cfd38925d2098a",
+      "content": "55988d176cc780dc"
+    },
+    "scrollytelling": {
+      "description": "455ccfe8cd58a5ea",
+      "content": "7f3a25a84f74a1e3"
+    },
+    "search-hidden-content": {
+      "description": "46b2d8e65400f8cd",
+      "content": "4ee28328a5dfb6d1"
+    },
+    "secure-external-subresources": {
+      "description": "74252e9b156ecd6c",
+      "content": "63f8b12a126bfea7"
+    },
+    "security": {
+      "description": "1ed1a67c19344f74",
+      "content": "e552e6b6b19cc941"
+    },
+    "select-menu-interaction": {
+      "description": "fdd46c6dd6806bfd",
+      "content": "0d93e4a7665744fc"
+    },
+    "selector-atrule-combinations": {
+      "description": "f201581cace72b25",
+      "content": "06cacd5824f89cef"
+    },
+    "shadow-dom": {
+      "description": "1ba34277efd29d00",
+      "content": "a322f02d6e0dcf90"
+    },
+    "shaped-cutouts": {
+      "description": "e304ee89c1c297de",
+      "content": "23411434ae48a253"
+    },
+    "shrinking-header-on-scroll": {
+      "description": "a177a01d605610f0",
+      "content": "3f64fcac721a49c5"
+    },
+    "single-line-overflow": {
+      "description": "f90e43ca00acbe96",
+      "content": "2cb907e566bac146"
+    },
+    "size-aware-styling": {
+      "description": "0e517c86b3b34d4a",
+      "content": "12188ca98eee7476"
+    },
+    "slider": {
+      "description": "235893eaf62b9306",
+      "content": "fd89184f1b0ad715"
+    },
+    "sms-otp-form": {
+      "description": "4691285ba69037a2",
+      "content": "f3170359e45ebed1"
+    },
+    "sort-high-precision-timestamps": {
+      "description": "8843d6492d944c38",
+      "content": "825fdd371449d7d1"
+    },
+    "sortable-table": {
+      "description": "9299040c83d854a5",
+      "content": "636c56c4d1779b31"
+    },
+    "spatial-navigation": {
+      "description": "3e7c33b1cd53e449",
+      "content": "dfd006dadb2a51ac"
+    },
+    "spinner": {
+      "description": "af660c2724917a34",
+      "content": "f138ff2df179d3f6"
+    },
+    "stack-drill-down": {
+      "description": "f76ba7af4e6713da",
+      "content": "9ff165a77d9774f2"
+    },
+    "state-aware-sticky-headers": {
+      "description": "3fe1150b8e862602",
+      "content": "be081ece56c89b41"
+    },
+    "style-parent-with-has": {
+      "description": "5627189fa1acd730",
+      "content": "7983c8bbcb3e01c1"
+    },
+    "styling-web-components": {
+      "description": "304e47ec6b558613",
+      "content": "6e54261e462ccbdf"
+    },
+    "summarizer": {
+      "description": "af60784533ff7f37",
+      "content": null
+    },
+    "support-global-calendar-systems": {
+      "description": "69b3fc38873bda6f",
+      "content": "744155d4c023ebc5"
+    },
+    "swipe-to-remove": {
+      "description": "28efaeab0c86559e",
+      "content": "0c0c79519de8184d"
+    },
+    "swipe-to-reveal": {
+      "description": "ee29bf12f8748dd0",
+      "content": "ba4ac20a0720ffcc"
+    },
+    "switch": {
+      "description": "a6a3ef4ff5c3ee5d",
+      "content": "8bdcbda7370f5b5a"
+    },
+    "tabs": {
+      "description": "4a8605b298f8ea7d",
+      "content": "83ad97a07360cf25"
+    },
+    "teaser": {
+      "description": "18c57dd18222a47f",
+      "content": "d378820f7ae2204a"
+    },
+    "toolbar": {
+      "description": "ca8b043db5796165",
+      "content": "1813ed174cc04866"
+    },
+    "translator": {
+      "description": "e9e9ab3959e64b42",
+      "content": null
+    },
+    "trusted-types": {
+      "description": "da690286ae174f1b",
+      "content": "c7451eecb3ae92dd"
+    },
+    "typography": {
+      "description": "2b606aecdc3b2a53",
+      "content": "1001775c2b411415"
+    },
+    "usage-aware-component-variations": {
+      "description": "1e5388253edaa71a",
+      "content": "077aef82291e9844"
+    },
+    "validate-input-after-interaction": {
+      "description": "a24b6ded95fdf51f",
+      "content": "b8c3747b08a4aa37"
+    },
+    "validate-origins": {
+      "description": "77972273c703dd22",
+      "content": "7a1b7214816849e0"
+    },
+    "verify-email-ownership": {
+      "description": "c9afc191c6e9620c",
+      "content": null
+    },
+    "viewport-aware-dropdowns": {
+      "description": "5ba313452c55ef27",
+      "content": "c9ca141f7bb1c962"
+    },
+    "visual-effects": {
+      "description": "4cc233d121b5adf0",
+      "content": "162403f4c795272f"
+    },
+    "visually-stable-font-fallbacks": {
+      "description": "09031b6855deda0f",
+      "content": "bcf21c7cb843d279"
+    },
+    "visually-stable-mixed-fonts": {
+      "description": "72e7ba82261248d1",
+      "content": "6e6bf3d721d5e9e3"
+    },
+    "visually-texture-content": {
+      "description": "0603faa8371260ed",
+      "content": "cb6877ab804703e4"
+    },
+    "web-components": {
+      "description": "39142a6675ab4a29",
+      "content": "50eb31139812dff0"
+    },
+    "webmcp": {
+      "description": "ff206ec5e1336985",
+      "content": null
+    }
+  }
+}

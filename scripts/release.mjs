@@ -6,7 +6,8 @@
  *   node scripts/release.mjs 2.1.0
  *
  * Updates .claude-plugin/plugin.json, dist/index.js, the /vendor/groundwork/<version>/ paths
- * in the docs and example, and checks CHANGELOG.md has a "## 2.1.0" section.
+ * in the docs and example. CHANGELOG.md needs a "## 2.1.0" section; a "## Unreleased" section
+ * is renamed to it.
  * Then commit, and tag with `claude plugin tag --push` (or `git tag groundwork--v2.1.0`).
  */
 import { readFile, writeFile } from 'node:fs/promises';
@@ -29,14 +30,22 @@ if (current === next) {
   process.exit(1);
 }
 
-const changelog = await readFile(join(root, 'CHANGELOG.md'), 'utf8');
-if (!new RegExp(`^## ${next.replaceAll('.', '\\.')}\\b`, 'm').test(changelog)) {
-  console.error(`CHANGELOG.md has no "## ${next}" section yet. Describe the release first.`);
+const changelogPath = join(root, 'CHANGELOG.md');
+const changelog = await readFile(changelogPath, 'utf8');
+const hasSection = new RegExp(`^## ${next.replaceAll('.', '\\.')}\\b`, 'm').test(changelog);
+const unreleased = /^## Unreleased[ \t]*$/m;
+if (!hasSection && !unreleased.test(changelog)) {
+  console.error(`CHANGELOG.md has no "## ${next}" or "## Unreleased" section yet. Describe the release first.`);
+  process.exit(1);
+}
+if (hasSection && unreleased.test(changelog)) {
+  console.error(`CHANGELOG.md has both "## ${next}" and "## Unreleased". Merge them first.`);
   process.exit(1);
 }
 
 manifest.version = next;
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+if (!hasSection) await writeFile(changelogPath, changelog.replace(unreleased, `## ${next}`));
 
 const edits = [
   ['dist/index.js', [[`version: '${current}'`, `version: '${next}'`]]],

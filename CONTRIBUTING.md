@@ -29,10 +29,24 @@ CI runs the same checks on every push.
 1. **Modern Web Guidance pass.** For anything new or changed, search and read the relevant guides (`npx -y modern-web-guidance@latest search "…"`). Apply what fits the standards; record anything you decide against in `decisions.md`.
 2. **Accessibility.** New colours pass `scripts/contrast.mjs`. Check keyboard use, a screen reader, 200% zoom, 320px width, dark mode, increased contrast, forced colours and reduced motion.
 3. **Browsers.** `python tests/run.py` passes in all three engines. Build the device-check page (`node scripts/build-device-check.mjs`) and open `tests/output/device-check.html` on a real iPhone and in desktop Safari. (After a release, the same page is on the site at `v/<version>/device-check.html`.)
-4. **Changelog.** Add a `## <version>` section to `CHANGELOG.md`; list breaking changes under **Breaking** with what projects must change.
+4. **Changelog.** Describe the release in `CHANGELOG.md`, either as a `## <version>` section or under `## Unreleased`, which the next step renames. List breaking changes under **Breaking** with what projects must change.
 5. **Version.** `node scripts/release.mjs <version>` sets the version in `plugin.json`, `dist/index.js`, the docs and the example, and regenerates the previews. Use a major version for anything under **Breaking**.
 6. **Tag.** Commit, then `claude plugin tag --push` (creates `groundwork--v<version>`; it checks `plugin.json` and the marketplace agree). Or `git tag groundwork--v<version> && git push --tags`. When the tag's checks pass, CI creates the GitHub release, titled "Groundwork <version>", with the matching `CHANGELOG.md` section as its notes. You can also publish the release yourself on GitHub with that tag; CI then runs the checks and leaves your release as it is.
 7. **Site.** Nothing to do: once the tag's checks pass, the Pages workflow rebuilds the public site with every release under `v/<version>/` and the new one on the home page. To preview it locally, run `node scripts/build-site.mjs --out _site` and serve `_site/` (for example `python -m http.server -d _site`). To republish without a release, run the Pages workflow from the Actions tab.
+
+## Modern Web Guidance reviews
+
+The **Modern Web Guidance review** workflow runs every Monday:
+1. `scripts/mwg-snapshot.mjs` records a hash of every guide and compares it with `.github/mwg/snapshot.json`. It also runs MWG's `legacy-scan`.
+2. If a guide was added, changed or removed, or the scan finds something, Claude reviews Groundwork against it, following `.github/mwg/review-prompt.md`.
+3. The workflow opens a `mwg-review/…` pull request. It holds any fixes, the new snapshot and a report (`.github/mwg/last-review.md`) that sorts each guide into *follows*, *gap*, *conflict* or *revisit*. The report lists what's for you to decide. Fixes are noted in the changelog under `## Unreleased`.
+
+Most weeks nothing changes and the workflow stops after the snapshot, at no cost.
+
+- **Setup.** Add an `ANTHROPIC_API_KEY` repository secret, and turn on *Allow GitHub Actions to create and approve pull requests* in Settings → Actions → General.
+- **One review at a time.** While a review pull request is open, later runs skip the review. When you merge or close it, the next run picks up everything since the last merged snapshot. Closing without merging means those changes are reviewed again next time.
+- **Full review.** From the Actions tab, run the workflow with *full* checked to review all of Groundwork, not just what changed. Use it after a big change here, or occasionally to catch drift. You can also pick the model; Sonnet is the default and costs less.
+- **Limits.** Claude can only read and edit files, run the MWG CLI and run the static checks. It can't push, and the workflow rejects changes outside the design system, its docs and the report. The pull request's CI runs the browser tests. Treat the review like any contributor's: it can misjudge a trade-off.
 
 ## Licence
 

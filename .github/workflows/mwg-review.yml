@@ -1,0 +1,135 @@
+name: Modern Web Guidance review
+
+# Weekly: snapshot every Modern Web Guidance guide and run its legacy-pattern scan. When a guide
+# was added, changed or removed, or the scan finds something, Claude reviews Groundwork against
+# it and the workflow opens a pull request with any fixes, the new snapshot and a report.
+# Run it by hand from the Actions tab, optionally as a full review of everything.
+#
+# Needs: an ANTHROPIC_API_KEY repository secret, and "Allow GitHub Actions to create and
+# approve pull requests" in Settings → Actions → General.
+on:
+  schedule:
+    - cron: '37 13 * * 1' # Mondays, 08:37 in New York in winter (09:37 in summer)
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Review all of Groundwork, not only what changed
+        type: boolean
+        default: false
+      model:
+        description: Claude model
+        type: choice
+        options: [claude-sonnet-5-5, claude-opus-5-5]
+        default: claude-sonnet-5-5
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mwg-review
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check for changes
+    runs-on: ubuntu-latest
+    outputs:
+      review: ${{ steps.decide.outputs.review }}
+      summary: ${{ steps.snapshot.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Snapshot Modern Web Guidance and scan
+        id: snapshot
+        run: node scripts/mwg-snapshot.mjs --out .mwg-review
+      - name: Decide whether to review
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.snapshot.outputs.changed }}
+          FULL: ${{ inputs.full || false }}
+        run: |
+          open=$(gh pr list --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("mwg-review/"))] | length')
+          if [ "$open" != "0" ]; then
+            echo "review=false" >> "$GITHUB_OUTPUT"
+            echo "A Modern Web Guidance review pull request is still open. Merge or close it first; the next run will include anything new." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$CHANGED" = "true" ] || [ "$FULL" = "true" ]; then
+            echo "review=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "review=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing changed in Modern Web Guidance; no review needed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mwg-review
+          path: .mwg-review/
+          include-hidden-files: true
+
+  review:
+    name: Claude review
+    needs: check
+    if: needs.check.outputs.review == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # to start the Test workflow on the review branch
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v5
+        with:
+          name: mwg-review
+          path: .mwg-review/
+
+      - name: Review with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Follow the instructions in .github/mwg/review-prompt.md.
+            Full review: ${{ inputs.full || false }}.
+            Today: ${{ needs.check.outputs.summary }}
+          claude_args: >-
+            --model ${{ inputs.model || 'claude-sonnet-5-5' }}
+            --max-turns 120
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npx -y modern-web-guidance@latest search:*),Bash(npx -y modern-web-guidance@latest retrieve:*),Bash(npx -y modern-web-guidance@latest list:*),Bash(node scripts/sync-design-system.mjs:*),Bash(node scripts/check.mjs:*),Bash(node scripts/contrast.mjs:*),Bash(git diff:*),Bash(git status:*)"
+
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ needs.check.outputs.summary }}
+        run: |
+          set -euo pipefail
+          if [ ! -s .github/mwg/last-review.md ]; then
+            echo "::error::The review wrote no report (.github/mwg/last-review.md)."
+            exit 1
+          fi
+          cp .mwg-review/snapshot.json .github/mwg/snapshot.json
+          git add -A -- . ':!.mwg-review'
+          # The review may only change the design system and its docs.
+          outside=$(git diff --cached --name-only | grep -Ev '^(dist/|design-system/|skills/|examples/|README\.md$|CHANGELOG\.md$|\.github/mwg/(last-review\.md|snapshot\.json)$)' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::The review changed files it may not change:"; echo "$outside"
+            exit 1
+          fi
+          node scripts/sync-design-system.mjs --check
+          node scripts/check.mjs examples design-system/components
+          node scripts/contrast.mjs
+          branch="mwg-review/$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -q -m "Modern Web Guidance review" -m "$SUMMARY"
+          git push -q origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Modern Web Guidance review, $(date -u +%Y-%m-%d)" \
+            --body-file .github/mwg/last-review.md
+          # Pull requests opened with this token don't start workflows by themselves.
+          gh workflow run test.yml --ref "$branch"

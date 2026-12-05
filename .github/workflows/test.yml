@@ -5,6 +5,7 @@ on:
     branches: [main]
     tags: ['groundwork--v*']
   pull_request:
+  workflow_dispatch: # the Modern Web Guidance review starts it on its pull request's branch
 
 permissions:
   contents: read
