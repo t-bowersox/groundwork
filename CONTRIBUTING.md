@@ -43,7 +43,12 @@ The **Modern Web Guidance review** workflow runs every Monday:
 
 Most weeks nothing changes and the workflow stops after the snapshot, at no cost.
 
-- **Setup.** Add an `ANTHROPIC_API_KEY` repository secret, and turn on *Allow GitHub Actions to create and approve pull requests* in Settings → Actions → General.
+- **Setup.** The review authenticates with workload identity federation: GitHub's OIDC token for the run is exchanged for a short-lived Claude API token, so no API key is stored anywhere.
+  1. In the Claude Console, under Settings → Workload identity, register the issuer `https://token.actions.githubusercontent.com` (JWKS source: discovery).
+  2. Under Settings → Service accounts, create a service account and add it to the workspace that should be billed.
+  3. Create a federation rule for that service account. Match the subject **exactly** to `repo:t-bowersox/groundwork:ref:refs/heads/main`, so only scheduled and hand-started runs on `main` get a token, never a pull request or another branch. Set the audience to `https://api.anthropic.com` or leave it unmatched.
+  4. In the repository, under Settings → Secrets and variables → Actions → **Variables**, add `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_FEDERATION_RULE_ID` (`fdrl_…`) and `ANTHROPIC_SERVICE_ACCOUNT_ID` (`svac_…`). Add `ANTHROPIC_WORKSPACE_ID` (`wrkspc_…`) too if the rule covers more than one workspace. These are identifiers, not secrets.
+  5. Turn on *Allow GitHub Actions to create and approve pull requests* in Settings → Actions → General.
 - **One review at a time.** While a review pull request is open, later runs skip the review. When you merge or close it, the next run picks up everything since the last merged snapshot. Closing without merging means those changes are reviewed again next time.
 - **Full review.** From the Actions tab, run the workflow with *full* checked to review all of Groundwork, not just what changed. Use it after a big change here, or occasionally to catch drift. You can also pick the model; Sonnet is the default and costs less.
 - **Limits.** Claude can only read and edit files, run the MWG CLI and run the static checks. It can't push, and the workflow rejects changes outside the design system, its docs and the report. The pull request's CI runs the browser tests. Treat the review like any contributor's: it can misjudge a trade-off.
