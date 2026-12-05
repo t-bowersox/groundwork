@@ -10,8 +10,28 @@ request before it reaches `main`.
 **changed** or **removed** since the last review. Its **newFindings** are `legacy-scan` findings
 that weren't there at the last review. `.mwg-review/scan.json` lists every current finding,
 including older ones the last review already explained. The workflow also tells you whether this is a **full**
-review. In a full review, check every component and rule against the guides that bear on it, not
-only the changed ones.
+review.
+
+In a **full review**, check all of Groundwork, not only what changed:
+- **Every component** with a guide in `design-system/components/*/README.md`. List them with Glob first.
+- **The foundations:** tokens, colour and dark mode, typography, layout, motion, forms and autofill, accessibility, and the web components and their JavaScript.
+
+For each one, search MWG for the guides that bear on it and compare. A full review is expected to take many calls; finish it rather than summarising early. The report's table must cover every component and foundation area, each with at least one guide or with "no relevant guide".
+
+## Your tools
+
+The working directory is the repository root. The tools are deliberately narrow:
+
+- **Read files with Read, Glob and Grep**, never `cat`, `ls`, `find` or `grep` in the shell.
+- **The shell runs only these commands, one per call, exactly as written:**
+  - `npx -y modern-web-guidance@latest search "<query>"`
+  - `npx -y modern-web-guidance@latest retrieve <id>[,<id>…]`
+  - `npx -y modern-web-guidance@latest list`
+  - `node scripts/sync-design-system.mjs`
+  - `node scripts/check.mjs examples design-system/components`
+  - `node scripts/contrast.mjs`
+- No `cd`, `;`, `&&`, `|`, loops, `timeout` or other wrappers. A command written any other way is denied. To search for several topics, make one `search` call per topic. To read several guides, pass their ids comma-separated to one `retrieve`.
+- If a call is denied, rewrite it in an allowed form and carry on. Never narrow the review because a call was denied.
 
 ## Read first
 
@@ -92,9 +112,9 @@ this review. Use this shape:
   (or "Nothing.")
 
 ### Guides reviewed
-| Guide | Relevant | Verdict | Notes |
-| --- | --- | --- | --- |
-| `<id>` | yes/no | Follows / Gap (fixed) / Gap (proposed) / Conflict / Revisit / n/a | <one line> |
+| Area | Guide | Relevant | Verdict | Notes |
+| --- | --- | --- | --- | --- |
+| <component or foundation> | `<id>` | yes/no | Follows / Gap (fixed) / Gap (proposed) / Conflict / Revisit / n/a | <one line> |
 
 ### Legacy scan
 <Each new finding and what was done, or "No new findings.">
