@@ -147,7 +147,7 @@ jobs:
           redact() {
             sed -E -e 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' \
                    -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
-                   -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' | head -c 2000
+                   -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' | { head -c 2000; cat > /dev/null; }
           }
 
           fresh_token || { echo "::error::Could not get a GitHub OIDC token."; exit 1; }
@@ -297,7 +297,8 @@ jobs:
           stop=$(openssl rand -hex 16)
           echo "::stop-commands::$stop"
           if jq -e . "$RUNNER_TEMP/claude-result.json" > /dev/null 2>&1; then
-            jq -r '"Result: \(.subtype), is_error \(.is_error), \(.num_turns) turn(s), $\(.total_cost_usd), \((.duration_ms // 0) / 1000 | floor)s",
+            jq -r '"Result: \(.subtype), is_error \(.is_error), \(.num_turns) turn(s), $\(.total_cost_usd), \((.duration_ms // 0) / 1000 | floor)s, \(.permission_denials // [] | length) denied tool call(s)",
+              (.permission_denials // [] | .[] | "  denied: \(.tool_name)\(if .tool_input.command then " `\(.tool_input.command | .[0:120])`" elif .tool_input.file_path then " \(.tool_input.file_path)" else "" end)"),
               (if .is_error then ([.result, (.errors // [] | map(tostring) | join("\n"))] | map(select(. != null and . != "")) | join("\n") | if . == "" then "(no error text)" else . end) else empty end)' \
               "$RUNNER_TEMP/claude-result.json"
           else
@@ -308,7 +309,9 @@ jobs:
               -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
               -e 's/(gh[opsur]_|github_pat_)[A-Za-z0-9_]+/[redacted]/g' \
               -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' \
-            | head -c 4000
+            | { head -c 4000; cat > /dev/null; } # drain the rest: an early close would SIGPIPE the writer under pipefail
+          # The cap can cut a line short; the resume marker only works at the start of a line.
+          echo
           echo "::$stop::"
           if [ "$status" != "0" ] || [ "$(jq -r 'if .is_error == false then "ok" else "failed" end' "$RUNNER_TEMP/claude-result.json" 2>/dev/null || echo failed)" != "ok" ]; then
             echo "::error::The Claude review did not complete."
@@ -317,8 +320,11 @@ jobs:
 
       - name: Save the result as a patch
         run: |
-          git add -A -- . ':!.mwg-review'
+          # .mwg-review/ is gitignored, so it stays out without naming it (naming an ignored path
+          # makes git add fail).
+          git add -A
           git diff --cached --binary --no-renames > "$RUNNER_TEMP/review.patch"
+          echo "Files changed by the review:"
           git diff --cached --stat --no-renames
       - uses: actions/upload-artifact@v5
         with:
