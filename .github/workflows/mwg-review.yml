@@ -4,7 +4,8 @@ name: Modern Web Guidance review
 # was added, changed or removed, or the scan has a new finding, Claude reviews Groundwork against
 # it and a pull request is opened with any fixes, the new snapshot and a report. When recorded
 # findings have been fixed and nothing else changed, a pull request just drops them from the record.
-# Run it by hand from the Actions tab (on main), optionally as a full review of everything.
+# Run it by hand from the Actions tab (on main), optionally as a full review of everything, or
+# with "probe" to test only which kinds of Claude API request the organization's credit covers.
 #
 # Three jobs, so the agent never holds write access:
 #   check    snapshots the guidance and decides whether to review (read-only)
@@ -32,6 +33,10 @@ on:
         type: choice
         options: [claude-sonnet-5-5, claude-opus-5-5]
         default: claude-sonnet-5-5
+      probe:
+        description: "Only test Claude API billing: a plain API call and a direct claude -p call (a few cents at most), no review"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -43,7 +48,7 @@ jobs:
   check:
     name: Check for changes
     # Only main: a run from another branch would review, and open a pull request from, that branch.
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.probe
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -92,6 +97,84 @@ jobs:
           name: mwg-snapshot
           path: .mwg-review/
           include-hidden-files: true
+
+  probe:
+    name: Billing probe
+    # Which kinds of request can this organization's credit pay for, with OIDC sign-in? Two tiny
+    # requests, each limited to a one-word reply: a plain Messages API call, then Claude Code run
+    # directly (claude -p) instead of through claude-code-action. Lives in this workflow because the
+    # federation rule only accepts it. Neither request reads the repository.
+    if: github.ref == 'refs/heads/main' && inputs.probe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    env:
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+      ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+      MODEL: claude-haiku-5-5
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install the Anthropic Python SDK and Claude Code
+        run: |
+          pip install --quiet anthropic==2.17.0
+          npm install --global --silent @anthropic-ai/claude-code@2.1.337
+          claude --version
+      - name: Probe
+        run: |
+          set -uo pipefail
+          [ -z "${ANTHROPIC_WORKSPACE_ID:-}" ] && unset ANTHROPIC_WORKSPACE_ID
+          unset ANTHROPIC_API_KEY
+          export ANTHROPIC_IDENTITY_TOKEN_FILE="$RUNNER_TEMP/oidc/token"
+          mkdir -p "$RUNNER_TEMP/oidc" "$RUNNER_TEMP/empty"
+          # A fresh GitHub OIDC token for each request: they live about five minutes.
+          fresh_token() {
+            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+            echo "::add-mask::$(cat "$ANTHROPIC_IDENTITY_TOKEN_FILE")"
+          }
+          redact() {
+            sed -E -e 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' \
+                   -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
+                   -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' | head -c 2000
+          }
+
+          fresh_token
+          api=$(python - <<'EOF' 2>&1 | redact
+          import os, anthropic
+          try:
+              reply = anthropic.Anthropic().messages.create(
+                  model=os.environ["MODEL"], max_tokens=8,
+                  messages=[{"role": "user", "content": "Reply with the single word OK."}])
+              print(f"worked: replied {reply.content[0].text.strip()[:20]!r} "
+                    f"({reply.usage.input_tokens} input / {reply.usage.output_tokens} output tokens)")
+          except anthropic.APIStatusError as error:
+              print(f"failed: HTTP {error.status_code}: {error.message}")
+          except Exception as error:
+              print(f"failed: {type(error).__name__}: {error}")
+          EOF
+          )
+
+          fresh_token
+          cd "$RUNNER_TEMP/empty"
+          raw=$(claude -p "Reply with the single word OK." --model "$MODEL" --max-turns 1 \
+                  --permission-mode default --output-format json 2>&1)
+          cli=$( { printf '%s' "$raw" | jq -er 'if .is_error then "failed: \(.result // (.errors // [] | map(tostring) | join("; ")) // "no message")"
+                     else "worked: replied \(.result | tostring | .[0:20] | @json), cost $\(.total_cost_usd)" end' 2>/dev/null \
+                   || printf 'failed (no JSON result): %s' "$raw"; } | tr '\n' ' ' | redact)
+
+          stop=$(openssl rand -hex 16)
+          echo "::stop-commands::$stop"
+          printf '1. Plain Messages API call (Python SDK, OIDC): %s\n2. claude -p run directly (Claude Code %s, OIDC): %s\n' \
+            "$api" "$(claude --version | head -1)" "$cli" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::$stop::"
 
   review:
     name: Claude review
