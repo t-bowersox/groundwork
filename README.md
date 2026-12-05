@@ -4,6 +4,8 @@ A calm, dependency-free design system for web apps: one stylesheet that styles p
 
 It is also a Claude Code plugin. Its skill guides coding agents to build UI with Groundwork and the [UX standards](skills/groundwork/references/ux-standards.md) it implements, and its commands set up, update and check projects that use it.
 
+**Live previews and docs:** <https://t-bowersox.github.io/groundwork/>
+
 - **Accessible:** WCAG 2.x AA contrast in light and dark, 48px targets, one visible focus style, colour never the only signal.
 - **Respects the person's settings:** colour scheme, increased contrast, forced colours, reduced motion and text size.
 - **Native first:** buttons, dialogs, popover menus, disclosures and form controls are real HTML elements. Custom elements exist only for tabs and the theme switch.

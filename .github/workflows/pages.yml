@@ -1,0 +1,60 @@
+name: Pages
+
+# Publishes the public site after a release tag's checks pass, or by hand from the Actions tab.
+# It runs on the default branch (workflow_run does), so the github-pages environment's
+# default "main only" rule allows it. Every release tag is built from its own commit.
+on:
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'groundwork--v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Build every release
+        run: |
+          args=()
+          for tag in $(git tag --list 'groundwork--v*'); do
+            dir="$RUNNER_TEMP/releases/$tag"
+            git worktree add --detach --quiet "$dir" "$tag"
+            args+=(--release "${tag#groundwork--v}=$dir")
+          done
+          node scripts/build-site.mjs --out _site "${args[@]}"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

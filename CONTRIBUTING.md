@@ -15,6 +15,7 @@ Groundwork is built from the [UX standards](skills/groundwork/references/ux-stan
 node scripts/sync-design-system.mjs            # regenerate the preview files
 node scripts/check.mjs examples design-system/components
 node scripts/contrast.mjs                      # every colour pair, light and dark
+node scripts/build-site.mjs --out _site        # the public site, to preview locally
 pip install -r tests/requirements.txt
 python -m playwright install --with-deps chromium firefox webkit
 python tests/run.py --screenshots              # screenshots land in tests/output/
@@ -26,11 +27,11 @@ CI runs the same checks on every push.
 
 1. **Modern Web Guidance pass.** For anything new or changed, search and read the relevant guides (`npx -y modern-web-guidance@latest search "…"`). Apply what fits the standards; record anything you decide against in `decisions.md`.
 2. **Accessibility.** New colours pass `scripts/contrast.mjs`. Check keyboard use, a screen reader, 200% zoom, 320px width, dark mode, increased contrast, forced colours and reduced motion.
-3. **Browsers.** `python tests/run.py` passes in all three engines. Build the device-check page (`node scripts/build-device-check.mjs`) and open `tests/output/device-check.html` on a real iPhone and in desktop Safari.
+3. **Browsers.** `python tests/run.py` passes in all three engines. Build the device-check page (`node scripts/build-device-check.mjs`) and open `tests/output/device-check.html` on a real iPhone and in desktop Safari. (After a release, the same page is on the site at `v/<version>/device-check.html`.)
 4. **Changelog.** Add a `## <version>` section to `CHANGELOG.md`; list breaking changes under **Breaking** with what projects must change.
 5. **Version.** `node scripts/release.mjs <version>` sets the version in `plugin.json`, `dist/index.js`, the docs and the example, and regenerates the previews. Use a major version for anything under **Breaking**.
 6. **Tag.** Commit, then `claude plugin tag --push` (creates `groundwork--v<version>`; it checks `plugin.json` and the marketplace agree). Or `git tag groundwork--v<version> && git push --tags`. When the tag's checks pass, CI creates the GitHub release, titled "Groundwork <version>", with the matching `CHANGELOG.md` section as its notes. You can also publish the release yourself on GitHub with that tag; CI then runs the checks and leaves your release as it is.
-7. **Design system page.** Re-sync the published design system page from this repository.
+7. **Site.** Nothing to do: once the tag's checks pass, the Pages workflow rebuilds the public site with every release under `v/<version>/` and the new one on the home page. To preview it locally, run `node scripts/build-site.mjs --out _site` and serve `_site/` (for example `python -m http.server -d _site`). To republish without a release, run the Pages workflow from the Actions tab.
 
 ## Licence
 
