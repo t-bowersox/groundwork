@@ -60,7 +60,7 @@ Most weeks nothing changes and the workflow stops after the snapshot, at no cost
   - edit the design system, its docs and the report
   - run the MWG CLI and the static checks
 
-  The action stores its (read-only) token in `.git/config`, so Claude may not read `.git/`. Its work leaves the job as a patch. A separate job vets the patch against a fresh checkout of `main` before applying it, and rejects it if it:
+  Claude may not read `.git/` or the runner's temp folder, where the sign-in token file lives. It also gets no way to request new tokens. Its work leaves the job as a patch. A separate job vets the patch against a fresh checkout of `main` before applying it, and rejects it if it:
   - touches other paths, moves included
   - creates a symlink or submodule
   - contains a GitHub token
@@ -68,7 +68,7 @@ Most weeks nothing changes and the workflow stops after the snapshot, at no cost
   Only then does it run the checks and open the pull request. The pull request's CI runs the browser tests.
 
   Treat the review like any contributor's: it can misjudge a trade-off.
-- **Billing probe.** Run the workflow with *probe* checked to test which kinds of request the organization's credit pays for: a plain Messages API call, and Claude Code run directly with `claude -p`. Each is limited to a one-word reply. Results appear in the run summary. The Max plan's monthly API credits don't cover Claude Code, so a review run on them alone fails with "Credit balance is too low".
+- **Billing probe.** Run the workflow with *probe* checked to test which kinds of request the organization's credit pays for: a plain Messages API call, and Claude Code run directly with `claude -p`. Each is limited to a one-word reply. Results appear in the run summary. The probe showed that the Max plan's monthly API credits pay for `claude -p` run directly, but not for `claude-code-action`, which failed with "Credit balance is too low". That's why the review runs `claude -p` itself.
 - **Only on `main`.** The workflow runs only on `main`, and the federation rule only issues Claude API tokens there.
 
 ## Licence
