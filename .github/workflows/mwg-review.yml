@@ -128,6 +128,7 @@ jobs:
         run: rm -f .github/mwg/last-review.md
 
       - name: Review with Claude
+        id: claude
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
@@ -142,14 +143,36 @@ jobs:
           # "default" denies anything the allow list doesn't cover (the action's default, auto
           # mode, lets a safety review approve other calls). Edits are limited to the paths a
           # review may change; publish enforces the same list. The action writes its GitHub
-          # token into .git/config, so reading .git is denied too (and publish rejects a patch
-          # that contains a token).
+          # token into .git/config and caches the Claude API token in the runner's temp folder,
+          # so reading either is denied (and publish rejects a patch that contains a token).
           claude_args: >-
             --model ${{ inputs.model || 'claude-sonnet-5-5' }}
             --max-turns 120
             --permission-mode default
             --allowedTools "Read,Glob,Grep,Edit(dist/**),Edit(design-system/**),Edit(skills/**),Edit(examples/**),Edit(README.md),Edit(CHANGELOG.md),Edit(.github/mwg/last-review.md),Write(dist/**),Write(design-system/**),Write(skills/**),Write(examples/**),Write(README.md),Write(CHANGELOG.md),Write(.github/mwg/last-review.md),Bash(npx -y modern-web-guidance@latest search:*),Bash(npx -y modern-web-guidance@latest retrieve:*),Bash(npx -y modern-web-guidance@latest list:*),Bash(node scripts/sync-design-system.mjs:*),Bash(node scripts/check.mjs:*),Bash(node scripts/contrast.mjs:*),Bash(git diff:*),Bash(git status:*)"
-            --disallowedTools "Read(./.git/**),Edit(./.git/**),Write(./.git/**)"
+            --disallowedTools "Read(./.git/**),Edit(./.git/**),Write(./.git/**),Read(//home/runner/work/_temp/**)"
+
+      - name: Show why the review failed
+        # The action hides Claude's output unless show_full_output is on, which would publish
+        # everything the agent read. Print only the run's own error record (never Claude's
+        # messages, which could quote files), with anything token-shaped redacted, and with
+        # workflow commands suspended so the text can't act as ::add-mask::, ::error:: and so on.
+        if: failure() && steps.claude.outputs.execution_file != ''
+        env:
+          LOG: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          stop=$(openssl rand -hex 16)
+          echo "::stop-commands::$stop"
+          trap 'echo "::$stop::"' EXIT
+          jq -r '.[] | select(.type == "result")
+            | "Result: \(.subtype), is_error \(.is_error), \(.num_turns) turn(s), $\(.total_cost_usd)",
+              ([.result, (.errors // [] | map(tostring) | join("\n"))] | map(select(. != null and . != "")) | join("\n") | if . == "" then "(no error text)" else . end)' "$LOG" \
+            | sed -E \
+                -e 's/sk-ant-[A-Za-z0-9_-]+/[redacted]/g' \
+                -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/[redacted]/g' \
+                -e 's/(gh[opsur]_|github_pat_)[A-Za-z0-9_]+/[redacted]/g' \
+                -e 's/[A-Za-z0-9_-]{40,}/[redacted]/g' \
+            | head -c 4000
 
       - name: Save the result as a patch
         run: |
