@@ -9,6 +9,11 @@ A tinted message box with a glyph and a bold lead word, for information, success
 
 Add `data-tone="success" | "warning" | "danger"`; no tone means info.
 
+## Waiting live regions
+An empty `role="status"` or `role="alert"` shows nothing and takes no space: no box, no glyph, no gap. The notice appears when you fill it and disappears when you empty it again (`element.replaceChildren()`).
+- Keep the waiting element truly empty, with no spaces or line breaks inside: `<div role="status" id="save-status"></div>`. Whitespace counts as content and draws an empty box.
+- Never hide a waiting live region with `hidden` or `display: none`. Screen readers only announce changes to regions that were already in the page.
+
 ## Writing
 Lead with a bold word or two that carries the meaning on its own ("Payment failed."), then one sentence on what to do. Each tone has its own glyph, so meaning never rests on colour.
 

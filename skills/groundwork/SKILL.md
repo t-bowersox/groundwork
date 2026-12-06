@@ -28,7 +28,7 @@ When a Modern Web Guidance guide recommends something Groundwork decided against
 | Tabs | `<gw-tabs>` around `<section>`s | `../../design-system/components/Tabs/README.md` |
 | Show/hide | `<details>` / `<summary>` | `../../design-system/components/Disclosure/README.md` |
 | Confirmation or focused task | `<dialog>` + `command="show-modal"` | `../../design-system/components/Dialog/README.md` |
-| Message | `[role="note"]`, `[role="status"]`, `[role="alert"]` + `data-tone` | `../../design-system/components/Notice/README.md` |
+| Message | `[role="note"]`, `[role="status"]`, `[role="alert"]` + `data-tone`; a live region waits truly empty (no whitespace), never `hidden` | `../../design-system/components/Notice/README.md` |
 | Data | `<table>` in `<div role="region" tabindex="0">` | `../../design-system/components/Table/README.md` |
 | Theme choice (settings page only) | `<gw-theme-switch>` | `../../design-system/components/ThemeSwitch/README.md` |
 | Colour, type, space, motion, writing, icons, setup, modules, CSP | | `../../design-system/README.md` |

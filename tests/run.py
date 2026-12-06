@@ -183,6 +183,38 @@ def run(browsers, screenshots):
             check(engine, 'details opens', pg.evaluate("document.querySelectorAll('details')[1].open"))
             pg.context.close()
 
+            # Notice: a waiting live region draws nothing until it's filled
+            pg = page()
+            pg.set_content(preview_page('Notice'))
+            pg.evaluate("""(() => {
+                const region = Object.assign(document.createElement('div'), { id: 'waiting' });
+                region.setAttribute('role', 'status');
+                document.querySelector('main, body').append(region);
+            })()""")
+            box = "(() => { const s = getComputedStyle(document.getElementById('waiting')); return [document.getElementById('waiting').getBoundingClientRect().height, s.borderTopStyle, s.marginBlockStart]; })()"
+            empty = pg.evaluate(box)
+            check(engine, 'empty role="status" has no box or gap', empty == [0, 'none', '0px'], str(empty))
+            pg.evaluate("document.getElementById('waiting').textContent = 'Saved.'")
+            filled = pg.evaluate(box)
+            check(engine, 'filled role="status" shows the notice', filled[0] > 0 and filled[1] == 'solid', str(filled))
+            gaps = pg.evaluate("""(() => {
+                const stack = document.createElement('div');
+                stack.setAttribute('data-stack', '');
+                const region = document.createElement('div');
+                region.setAttribute('role', 'status');
+                stack.append(document.createElement('p'), region, document.createElement('p'));
+                stack.querySelectorAll('p').forEach((p) => { p.textContent = 'Line'; });
+                document.querySelector('main, body').append(stack);
+                const [a, b] = stack.querySelectorAll('p');
+                const between = () => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+                const empty = between();
+                region.textContent = 'Saved.';
+                const filled = between();
+                return [empty, Math.round(parseFloat(getComputedStyle(stack).rowGap)), filled];
+            })()""")
+            check(engine, 'empty role="status" adds no flex gap', gaps[0] == gaps[1] and gaps[2] > gaps[1], str(gaps))
+            pg.context.close()
+
             # Theme switch
             pg = page()
             pg.set_content(preview_page('ThemeSwitch'))

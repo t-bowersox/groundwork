@@ -147,6 +147,24 @@ function checkMarkup(file, text) {
     if (!/aria-label(ledby)?\s*=/i.test(m[0])) add(file, lineOf(text, m.index), 'error', 'dialog-name', '<dialog> has no accessible name (aria-labelledby pointing at its heading).');
     if (/\sopen(\s|>|=)/i.test(m[0])) add(file, lineOf(text, m.index), 'warning', 'dialog-open', '<dialog open> shows it non-modally; open dialogs with command="show-modal" or showModal().');
   }
+  // Live regions: the element's own role attribute, not text that merely contains role="status".
+  // Template bindings (hidden={…}, :hidden, ${…}) can't be judged statically, so they're skipped.
+  const isBinding = (value) => /[{}$]/.test(value);
+  for (const m of text.matchAll(/<(\w+)\b[^>]*>/gi)) {
+    const a = attrs(m[0]);
+    const role = a.role?.trim().toLowerCase();
+    if (role !== 'status' && role !== 'alert') continue;
+    const line = lineOf(text, m.index);
+    const after = text.slice(m.index + m[0].length);
+    if (new RegExp(`^\\s+</${m[1]}>`, 'i').test(after)) {
+      add(file, line, 'warning', 'live-region-whitespace', `Waiting role="${role}" holds only whitespace, which draws an empty notice box. Leave it truly empty: <${m[1]} role="${role}"></${m[1]}>.`);
+    }
+    const hidden = 'hidden' in a && !isBinding(a.hidden);
+    const displayNone = /(^|;)\s*display\s*:\s*none/i.test(a.style ?? '');
+    if (hidden || displayNone) {
+      add(file, line, 'error', 'live-region-hidden', `role="${role}" is hidden; screen readers only announce regions already in the page. Leave it empty instead.`);
+    }
+  }
   for (const m of text.matchAll(/<summary\b[^>]*>\s*<h[1-6]\b/gi)) {
     add(file, lineOf(text, m.index), 'error', 'summary-heading', 'Heading inside <summary>; some screen readers drop it. Put the heading outside or use plain text.');
   }

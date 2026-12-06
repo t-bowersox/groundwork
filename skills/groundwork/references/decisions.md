@@ -32,6 +32,7 @@ Choices Groundwork made on purpose, most of them after checking Modern Web Guida
 | Use `<details>` for disclosure, non-exclusive by default | Put headings in `<summary>`, add arrow-key handling, or default to exclusive accordions | Screen readers drop headings in summary; arrows scroll (`accordion`). |
 | Show errors only after interaction (`:user-invalid`), link them with `data-error`, announce once | Use `:invalid`, or reference the error from `aria-describedby` in markup | Premature errors and announcements (`accessible-error-announcement`). |
 | Put hints between the label and the control | Put hints below the control | Autocomplete pop-ups cover them. |
+| Leave a waiting live region in the page, empty and unstyled (Groundwork draws nothing for an empty `role="status"` or `role="alert"`) | Hide it with `hidden` or `display: none` until there's a message | Screen readers only announce changes to regions already in the accessibility tree (`accessibility`). |
 
 ## CSS
 
