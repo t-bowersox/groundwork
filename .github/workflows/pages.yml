@@ -28,9 +28,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
+      - uses: jdx/mise-action@v5
       - name: Build every release
         run: |
           args=()
