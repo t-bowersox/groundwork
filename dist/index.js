@@ -16,7 +16,7 @@ export { GwTabs, GwThemeSwitch, getColorScheme, setColorScheme, STORAGE_KEY, ini
 
 /** For inline scripts and the browser console; modules should import instead. */
 globalThis.Groundwork = Object.freeze({
-  version: '2.0.0',
+  version: '2.0.1',
   GwTabs,
   GwThemeSwitch,
   getColorScheme,

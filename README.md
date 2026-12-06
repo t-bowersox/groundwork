@@ -36,7 +36,7 @@ The `groundwork` skill loads by itself whenever an agent works on UI in a projec
 
 ## Use it by hand
 
-Copy everything in [`dist/`](dist) into your site at `/vendor/groundwork/2.0.0/`, then follow **Getting started** in the [design system guide](design-system/README.md#getting-started): the `<head>` setup, the import map, which modules to import, and the Content Security Policy.
+Copy everything in [`dist/`](dist) into your site at `/vendor/groundwork/2.0.1/`, then follow **Getting started** in the [design system guide](design-system/README.md#getting-started): the `<head>` setup, the import map, which modules to import, and the Content Security Policy.
 
 ## What's here
 
