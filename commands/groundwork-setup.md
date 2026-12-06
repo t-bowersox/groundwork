@@ -24,7 +24,7 @@ Add Groundwork to the current project. Load the `groundwork` skill first and fol
    This project uses the Groundwork design system (see .groundwork.json); follow the `groundwork` skill.
    **Browser support:** Baseline features only (newly available allowed). No polyfills. Non-Baseline features only as progressive enhancements that degrade to working behaviour. No third-party front-end dependencies.
    ```
-7. **Content Security Policy.** If the project sets a CSP, the import map needs its `sha256` hash in `script-src` (so does `color-scheme-init.js` if inlined). Tell the user, and add it if the CSP lives in the project.
+7. **Content Security Policy.** If the project sets a CSP, it needs `img-src 'self' data:` (Groundwork's icons are `data:` SVGs), and the import map needs its `sha256` hash in `script-src` (so does `color-scheme-init.js` if inlined). Tell the user, and add both if the CSP lives in the project.
 8. **Check.** Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/check.mjs` on the project's pages, templates, styles and scripts, and summarize the findings. Offer to fix them; don't rewrite existing pages unasked.
 
-Finish with what was added, where, and anything the user must do (CSP hash, server config for the vendor folder's caching: `Cache-Control: public, max-age=31536000, immutable` is safe because each version has its own folder).
+Finish with what was added, where, and anything the user must do (CSP `img-src` and hash, server config for the vendor folder's caching: `Cache-Control: public, max-age=31536000, immutable` is safe because each version has its own folder).
