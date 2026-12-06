@@ -8,4 +8,4 @@ This repository is the Groundwork design system and its Claude Code plugin. Read
 - Before adding or changing a pattern, consult the `modern-web-guidance` skill; record deliberate departures in `skills/groundwork/references/decisions.md`.
 - When behaviour or a rule changes, update the component guide in `design-system/components/<Comp>/README.md`, `skills/groundwork/SKILL.md` and `CHANGELOG.md` in the same change.
 - Before finishing: `node scripts/sync-design-system.mjs`, `node scripts/check.mjs examples design-system/components`, `node scripts/contrast.mjs`, `python tests/run.py`.
-- Releases: `node scripts/release.mjs <version>`, then `claude plugin tag --push`. Don't hand-edit version numbers.
+- Releases: `node scripts/release.mjs <major|minor|patch|version>`, then `claude plugin tag --push`. Don't hand-edit version numbers.

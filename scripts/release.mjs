@@ -3,7 +3,8 @@
  * Prepares a release: sets one version everywhere it appears, then regenerates the
  * design system's preview files.
  *
- *   node scripts/release.mjs 2.1.0
+ *   node scripts/release.mjs minor    # or major, patch: the next version at that level
+ *   node scripts/release.mjs 2.1.0    # or the version in full
  *
  * Updates .claude-plugin/plugin.json, dist/index.js, the /vendor/groundwork/<version>/ paths
  * in the docs and example. CHANGELOG.md needs a "## 2.1.0" section; a "## Unreleased" section
@@ -16,15 +17,17 @@ import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const next = process.argv[2];
-if (!/^\d+\.\d+\.\d+$/.test(next ?? '')) {
-  console.error('Usage: node scripts/release.mjs <major.minor.patch>');
+const levels = ['major', 'minor', 'patch'];
+const target = process.argv[2] ?? '';
+if (!levels.includes(target) && !/^\d+\.\d+\.\d+$/.test(target)) {
+  console.error('Usage: node scripts/release.mjs <major|minor|patch|major.minor.patch>');
   process.exit(1);
 }
 
 const manifestPath = join(root, '.claude-plugin', 'plugin.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const current = manifest.version;
+const next = levels.includes(target) ? bump(current, target) : target;
 if (current === next) {
   console.error(`Already at ${next}.`);
   process.exit(1);
@@ -62,3 +65,14 @@ for (const [file, pairs] of edits) {
 
 execFileSync(process.execPath, [join(root, 'scripts', 'sync-design-system.mjs')], { stdio: 'inherit' });
 console.log(`\nGroundwork ${current} → ${next}. Next: run the tests, commit, then \`claude plugin tag --push\` (tag groundwork--v${next}).`);
+
+/** The version after `version` at `level`: the parts after it reset to 0, as SemVer says. */
+function bump(version, level) {
+  const parts = version.split('.').map(Number);
+  if (parts.length !== 3 || parts.some((part) => !Number.isInteger(part) || part < 0)) {
+    console.error(`plugin.json's version "${version}" is not major.minor.patch; give the new version in full.`);
+    process.exit(1);
+  }
+  const at = levels.indexOf(level);
+  return parts.map((part, i) => (i < at ? part : i === at ? part + 1 : 0)).join('.');
+}

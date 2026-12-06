@@ -24,14 +24,16 @@ python tests/run.py --screenshots              # screenshots land in tests/outpu
 
 CI runs the same checks on every push.
 
+With [mise](https://mise.jdx.dev), `mise install` provides the Node and Python versions CI uses and creates `.venv/`. `mise run setup` installs the test dependencies and browsers (`mise run browser-deps` adds their system libraries, using sudo). `mise run check` runs the sync, checks, contrast and browser tests, and `mise run site` builds and serves the site. For releases, there are `mise run device-check`, `mise run release <version>` and `mise run tag`.
+
 ## Release checklist
 
 1. **Modern Web Guidance pass.** For anything new or changed, search and read the relevant guides (`npx -y modern-web-guidance@latest search "…"`). Apply what fits the standards; record anything you decide against in `decisions.md`.
 2. **Accessibility.** New colours pass `scripts/contrast.mjs`. Check keyboard use, a screen reader, 200% zoom, 320px width, dark mode, increased contrast, forced colours and reduced motion.
-3. **Browsers.** `python tests/run.py` passes in all three engines. Build the device-check page (`node scripts/build-device-check.mjs`) and open `tests/output/device-check.html` on a real iPhone and in desktop Safari. (After a release, the same page is on the site at `v/<version>/device-check.html`.)
+3. **Browsers.** `python tests/run.py` passes in all three engines. Build the device-check page (`node scripts/build-device-check.mjs`, or `mise run device-check`) and open `tests/output/device-check.html` on a real iPhone and in desktop Safari. (After a release, the same page is on the site at `v/<version>/device-check.html`.)
 4. **Changelog.** Describe the release in `CHANGELOG.md`, either as a `## <version>` section or under `## Unreleased`, which the next step renames. List breaking changes under **Breaking** with what projects must change.
-5. **Version.** `node scripts/release.mjs <version>` sets the version in `plugin.json`, `dist/index.js`, the docs and the example, and regenerates the previews. Use a major version for anything under **Breaking**.
-6. **Tag.** Commit, then `claude plugin tag --push` (creates `groundwork--v<version>`; it checks `plugin.json` and the marketplace agree). Or `git tag groundwork--v<version> && git push --tags`. When the tag's checks pass, CI creates the GitHub release, titled "Groundwork <version>", with the matching `CHANGELOG.md` section as its notes. You can also publish the release yourself on GitHub with that tag; CI then runs the checks and leaves your release as it is.
+5. **Version.** `node scripts/release.mjs <version>` (or `mise run release <version>`) sets the version in `plugin.json`, `dist/index.js`, the docs and the example, and regenerates the previews. `<version>` is `major`, `minor` or `patch` to bump that level of the current version, or the new version in full, such as `2.1.0`. Use a major version for anything under **Breaking**.
+6. **Tag.** Commit, then `claude plugin tag --push`, or `mise run tag` (creates `groundwork--v<version>`; it checks `plugin.json` and the marketplace agree). Or `git tag groundwork--v<version> && git push --tags`. When the tag's checks pass, CI creates the GitHub release, titled "Groundwork <version>", with the matching `CHANGELOG.md` section as its notes. You can also publish the release yourself on GitHub with that tag; CI then runs the checks and leaves your release as it is.
 7. **Site.** Nothing to do: once the tag's checks pass, the Pages workflow rebuilds the public site with every release under `v/<version>/` and the new one on the home page. To preview it locally, run `node scripts/build-site.mjs --out _site` and serve `_site/` (for example `python -m http.server -d _site`). To republish without a release, run the Pages workflow from the Actions tab.
 
 ## Modern Web Guidance reviews

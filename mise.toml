@@ -1,0 +1,52 @@
+# Developer tools for Groundwork. Versions match CI (.github/workflows/test.yml).
+[tools]
+node = "22"
+python = "3.13"
+
+[env]
+# Seeded so the venv has pip whether mise creates it with uv or venv.
+_.python.venv = { path = ".venv", create = true, uv_create_args = ["--seed"] }
+
+[tasks.setup]
+description = "Install the test dependencies and Playwright's browsers"
+run = [
+  "python -m pip install -r tests/requirements.txt",
+  "python -m playwright install chromium firefox webkit",
+]
+
+[tasks.browser-deps]
+description = "Install the system libraries Playwright's browsers need (uses sudo)"
+run = "python -m playwright install-deps chromium firefox webkit"
+
+[tasks.sync]
+description = "Regenerate design-system/components/bundle.* from dist/"
+run = "node scripts/sync-design-system.mjs"
+
+[tasks.check]
+description = "Every check to run before finishing a change"
+run = [
+  "node scripts/sync-design-system.mjs",
+  "node scripts/check.mjs examples design-system/components",
+  "node scripts/contrast.mjs",
+  "python tests/run.py",
+]
+
+[tasks.device-check]
+description = "Build tests/output/device-check.html for checking on a real iPhone and Safari"
+run = "node scripts/build-device-check.mjs"
+
+[tasks.release]
+description = "Set the release version everywhere and regenerate the previews"
+usage = 'arg "<version>" help="major, minor or patch to bump that level, or the new version in full"'
+run = 'node scripts/release.mjs "${usage_version?}"'
+
+[tasks.tag]
+description = "Tag the release and push the tag, which makes CI publish it"
+run = "claude plugin tag --push"
+
+[tasks.site]
+description = "Build the public site into _site/ and serve it"
+run = [
+  "node scripts/build-site.mjs --out _site",
+  "python -m http.server -d _site",
+]

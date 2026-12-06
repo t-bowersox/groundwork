@@ -16,9 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
+      - uses: jdx/mise-action@v5
       - name: Module syntax
         run: for f in dist/*.js; do node --check "$f"; done
       - name: Design system previews match dist/
@@ -45,12 +43,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - run: pip install -r tests/requirements.txt
-      - run: python -m playwright install --with-deps chromium firefox webkit
-      - run: python tests/run.py --screenshots
+      - uses: jdx/mise-action@v5
+      - run: mise run setup
+      - run: mise run browser-deps
+      - run: mise exec -- python tests/run.py --screenshots # in mise's .venv, where setup installed Playwright
       - name: Screenshots
         if: always()
         uses: actions/upload-artifact@v5
