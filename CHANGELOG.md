@@ -2,7 +2,7 @@
 
 Groundwork follows [semantic versioning](https://semver.org/). Each release is tagged `groundwork--v<version>`. Breaking changes are listed under **Breaking** with what projects need to change; `/groundwork-update` reads this file.
 
-## Unreleased
+## 2.0.1
 
 ### Fixed
 - An empty `role="status"` or `role="alert"` no longer draws an empty notice box or adds a gap. Notice's guide said to put the empty region in the page first, but only an empty `<output>` was left unstyled. Keep waiting regions truly empty (no whitespace inside).
