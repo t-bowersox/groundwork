@@ -147,6 +147,12 @@ function checkMarkup(file, text) {
     if (!/aria-label(ledby)?\s*=/i.test(m[0])) add(file, lineOf(text, m.index), 'error', 'dialog-name', '<dialog> has no accessible name (aria-labelledby pointing at its heading).');
     if (/\sopen(\s|>|=)/i.test(m[0])) add(file, lineOf(text, m.index), 'warning', 'dialog-open', '<dialog open> shows it non-modally; open dialogs with command="show-modal" or showModal().');
   }
+  for (const m of text.matchAll(/<(\w+)\b[^>]*\brole\s*=\s*["'](status|alert)["'][^>]*>(\s+)<\/\1>/gi)) {
+    add(file, lineOf(text, m.index), 'warning', 'live-region-whitespace', `Waiting role="${m[2]}" holds only whitespace, which draws an empty notice box. Leave it truly empty: <${m[1]} role="${m[2]}"></${m[1]}>.`);
+  }
+  for (const m of text.matchAll(/<\w+\b[^>]*\brole\s*=\s*["'](status|alert)["'][^>]*>/gi)) {
+    if (/\shidden(\s|>|=)|display\s*:\s*none/i.test(m[0])) add(file, lineOf(text, m.index), 'error', 'live-region-hidden', `role="${m[1]}" is hidden; screen readers only announce regions already in the page. Leave it empty instead.`);
+  }
   for (const m of text.matchAll(/<summary\b[^>]*>\s*<h[1-6]\b/gi)) {
     add(file, lineOf(text, m.index), 'error', 'summary-heading', 'Heading inside <summary>; some screen readers drop it. Put the heading outside or use plain text.');
   }

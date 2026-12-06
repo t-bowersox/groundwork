@@ -681,7 +681,10 @@
   }
 
   /* ── Notice: role="note" (static), role="status" (polite live), role="alert" (urgent live) ── */
-  :where([role="note"], [role="status"], [role="alert"]):where(:not(small, output:empty)) {
+  /* An empty live region waits in the page with no box and no space, still in the
+     accessibility tree so it is announced when filled. Never hide it with display: none. */
+  :where([role="status"], [role="alert"]):empty { margin-block-start: 0; }
+  :where([role="note"], [role="status"], [role="alert"]):where(:not(small, :empty)) {
     --_tone: var(--info);
     --_tint: var(--info-subtle);
     --_glyph: var(--icon-info);
