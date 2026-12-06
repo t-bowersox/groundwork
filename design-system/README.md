@@ -100,7 +100,7 @@ import { focusFirstInvalid } from 'groundwork/fields';
 
 Groundwork needs two things from a strict policy:
 
-- **`img-src 'self' data:`.** The stylesheet draws its notice, checkbox, select and other icons as `data:` SVGs, so a policy with `img-src 'self'` (or `default-src 'self'` and no `img-src`) blocks them and the icons disappear.
+- **`img-src 'self' data:`.** The stylesheet draws its notice, checkbox and disclosure icons as `data:` SVGs, so a policy with `img-src 'self'` (or `default-src 'self'` and no `img-src`) blocks them and the icons disappear.
 - **The import map's hash in `script-src`.** `groundwork/*` modules need only `script-src 'self'`, but the import map is an inline script, so allow it by its hash (`script-src 'self' 'sha256-…'`; most browsers' devtools print the expected hash when they block it), and regenerate the hash whenever the map changes. Avoid inline `type="module"` scripts; put page code in a file like `app.js`.
 
 A policy that works: `default-src 'self'; script-src 'self' 'sha256-…'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`.
