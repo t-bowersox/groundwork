@@ -282,6 +282,32 @@ def run(browsers, screenshots):
                   pg.evaluate("document.querySelectorAll('[role=tab]').length") == 2 and pg.evaluate("document.getElementById('email').getAttribute('aria-invalid')") == 'false')
             pg.context.close()
 
+            # Content Security Policy: Groundwork's icons are data: SVGs, so img-src must allow data:.
+            # The example page shows no icons on load, so a notice and a ticked checkbox are added.
+            def csp_violations(img_src):
+                def with_policy(route):
+                    response = route.fetch()
+                    route.fulfill(response=response, headers={**response.headers, 'content-security-policy': f'img-src {img_src}'})
+                # Its own context: the strict run's console errors are expected, not failures.
+                pg = browser.new_context(viewport={'width': 960, 'height': 700}).new_page()
+                pg.route(site, with_policy)
+                pg.add_init_script("window.__violations = []; document.addEventListener('securitypolicyviolation', e => window.__violations.push(e.blockedURI.slice(0, 20)));")
+                pg.goto(site)
+                pg.evaluate("""(() => {
+                    const note = Object.assign(document.createElement('p'), { textContent: 'Saved.' });
+                    note.setAttribute('role', 'note');
+                    const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: true });
+                    const label = document.createElement('label');
+                    label.append(box, ' Ticked');
+                    document.querySelector('main').append(note, label);
+                })()""")
+                pg.wait_for_timeout(500)
+                found = pg.evaluate('window.__violations')
+                pg.context.close()
+                return found
+            documented, strict = csp_violations("'self' data:"), csp_violations("'self'")
+            check(engine, "documented CSP (img-src 'self' data:) blocks no icons", not documented and strict, f'documented {documented}, strict {strict[:3]}')
+
             check(engine, 'no console or script errors', not errors, '; '.join(errors[:5]))
             browser.close()
 

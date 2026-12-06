@@ -8,6 +8,7 @@ Choices Groundwork made on purpose, most of them after checking Modern Web Guida
 | --- | --- | --- |
 | Use only Baseline (widely or newly available) features; newer ones only as enhancements that still work without them | Load polyfills (popover, invoker commands, `focusgroup`, `:user-invalid`) | The standards allow Baseline only and no third-party code. |
 | Ship ES modules through an import map, from a versioned folder you host | Use a CDN, npm package or bundler for Groundwork | A CDN is a third-party runtime dependency; a versioned folder can be cached forever and upgraded in one line. |
+| Draw icons as `data:` SVGs in the stylesheet, and document that a CSP needs `img-src 'self' data:` | Ship icon files, or an icon font | One stylesheet, no extra requests, nothing else to vendor. `data:` images can't run script, so allowing them in `img-src` doesn't weaken script protection. |
 | Keep classic `color-scheme-init.js` as a blocking script in `<head>` | Inline it without a CSP hash | It must run before first paint; a strict CSP blocks unhashed inline scripts. |
 
 ## Colour scheme
