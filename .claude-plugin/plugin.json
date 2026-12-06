@@ -1,6 +1,6 @@
 {
   "name": "groundwork",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Groundwork: a calm, dependency-free design system for web apps. Guides coding agents to build accessible, semantic, Baseline-only UI with it, and sets up, updates and checks projects that use it.",
   "icon": "./.claude-plugin/icon.png",
   "author": {

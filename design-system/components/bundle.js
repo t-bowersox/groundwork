@@ -503,7 +503,7 @@ document.addEventListener('close', (event) => {
 
 /** For inline scripts and the browser console; modules should import instead. */
 globalThis.Groundwork = Object.freeze({
-  version: '2.0.1',
+  version: '2.0.2',
   GwTabs,
   GwThemeSwitch,
   getColorScheme,

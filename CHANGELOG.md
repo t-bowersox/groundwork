@@ -2,7 +2,7 @@
 
 Groundwork follows [semantic versioning](https://semver.org/). Each release is tagged `groundwork--v<version>`. Breaking changes are listed under **Breaking** with what projects need to change; `/groundwork-update` reads this file.
 
-## Unreleased
+## 2.0.2
 
 ### Fixed
 - The Content Security Policy guidance now says Groundwork needs `img-src 'self' data:`: its icons are `data:` SVGs, which `img-src 'self'` blocks. `/groundwork-setup` adds it when the project has a CSP. A browser test checks the documented policy blocks no icons.

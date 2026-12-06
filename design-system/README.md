@@ -31,7 +31,7 @@ It is built from the *Web app UX standards*: WCAG 2.x AA, colour-blind-safe colo
 
 ## Getting started
 
-In Claude Code with the Groundwork plugin, run `/groundwork-setup`. By hand: copy everything in the repository's `dist/` folder into a versioned folder in your site, such as `/vendor/groundwork/2.0.1/`. Then:
+In Claude Code with the Groundwork plugin, run `/groundwork-setup`. By hand: copy everything in the repository's `dist/` folder into a versioned folder in your site, such as `/vendor/groundwork/2.0.2/`. Then:
 
 ```html
 <!doctype html>
@@ -40,24 +40,24 @@ In Claude Code with the Groundwork plugin, run `/groundwork-setup`. By hand: cop
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <script src="/vendor/groundwork/2.0.1/color-scheme-init.js"></script>
+  <script src="/vendor/groundwork/2.0.2/color-scheme-init.js"></script>
   <script type="importmap">
   {
     "imports": {
-      "groundwork": "/vendor/groundwork/2.0.1/index.js",
-      "groundwork/tabs": "/vendor/groundwork/2.0.1/tabs.js",
-      "groundwork/theme-switch": "/vendor/groundwork/2.0.1/theme-switch.js",
-      "groundwork/color-scheme": "/vendor/groundwork/2.0.1/color-scheme.js",
-      "groundwork/header": "/vendor/groundwork/2.0.1/header.js",
-      "groundwork/fields": "/vendor/groundwork/2.0.1/fields.js",
-      "groundwork/dialog": "/vendor/groundwork/2.0.1/dialog.js"
+      "groundwork": "/vendor/groundwork/2.0.2/index.js",
+      "groundwork/tabs": "/vendor/groundwork/2.0.2/tabs.js",
+      "groundwork/theme-switch": "/vendor/groundwork/2.0.2/theme-switch.js",
+      "groundwork/color-scheme": "/vendor/groundwork/2.0.2/color-scheme.js",
+      "groundwork/header": "/vendor/groundwork/2.0.2/header.js",
+      "groundwork/fields": "/vendor/groundwork/2.0.2/fields.js",
+      "groundwork/dialog": "/vendor/groundwork/2.0.2/dialog.js"
     }
   }
   </script>
-  <link rel="modulepreload" href="/vendor/groundwork/2.0.1/header.js">
-  <link rel="modulepreload" href="/vendor/groundwork/2.0.1/fields.js">
-  <link rel="modulepreload" href="/vendor/groundwork/2.0.1/util.js">
-  <link rel="stylesheet" href="/vendor/groundwork/2.0.1/groundwork.css">
+  <link rel="modulepreload" href="/vendor/groundwork/2.0.2/header.js">
+  <link rel="modulepreload" href="/vendor/groundwork/2.0.2/fields.js">
+  <link rel="modulepreload" href="/vendor/groundwork/2.0.2/util.js">
+  <link rel="stylesheet" href="/vendor/groundwork/2.0.2/groundwork.css">
   <link rel="stylesheet" href="/app.css">
   <script type="module" src="/app.js"></script>
   <title>Invoices · Ledgerline</title>
@@ -91,7 +91,7 @@ import { focusFirstInvalid } from 'groundwork/fields';
 
 ### Why an import map
 
-- **One place for the version.** App code imports `groundwork/tabs`; only the map knows the file lives at `/vendor/groundwork/2.0.1/`. Upgrading is a one-line change, and because each version has its own URL, those files can be served with a year-long `Cache-Control: immutable`.
+- **One place for the version.** App code imports `groundwork/tabs`; only the map knows the file lives at `/vendor/groundwork/2.0.2/`. Upgrading is a one-line change, and because each version has its own URL, those files can be served with a year-long `Cache-Control: immutable`.
 - **Only what a page needs.** Each feature is its own small module, so a page with no tabs never downloads them.
 - **No waterfall.** A browser only discovers a module's imports after downloading it. Add `<link rel="modulepreload">` for the modules a page uses (and `util.js`, which most of them share) so they all download in parallel and arrive already parsed.
 - **Rules to keep:** the import map must come before any `type="module"` script; use one map per page; and modules import each other by relative path (`./util.js`), so keep the folder together.
